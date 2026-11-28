@@ -91,6 +91,9 @@ logger.LogTrace("Setting up HTTPS and static files");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
+// ensure PictureBasePath folder exists
+Directory.CreateDirectory(builder.Configuration["PictureBasePath"]!);
+
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(builder.Configuration["PictureBasePath"]!),

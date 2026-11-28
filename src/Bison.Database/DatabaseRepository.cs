@@ -89,7 +89,10 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
         {
             obs.Text = newText;
         }
-        obs.PicturePath = newPicturePath; //picture path is allowed to be null
+        if (newPicturePath != null)
+        {
+            obs.PicturePath = newPicturePath.Length == 0 ? null : newPicturePath;
+        }
         await _dbContext.SaveChangesAsync();
     }
     public async Task<List<Observation>> GetObservations(int? limit = null, int? skip = null)
