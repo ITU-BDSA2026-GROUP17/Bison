@@ -145,9 +145,11 @@ public class CommentServiceIntegrationTests
 
         //Assert
         cmtDTO.Should().NotBeNull();
+        cmtDTO.Edited.Should().BeFalse();
         finalDTO.Should().NotBeNull();
         finalDTO.Comment.Should().NotBe(cmtDTO.Comment);
         finalDTO.Comment.Should().Be("woah! new text: " + text.Item.Length);
+        finalDTO.Edited.Should().BeTrue();
     }
     [Property]
     public static async Task EditNonExistantCommentTest(NonWhiteSpaceString text, int postId)
