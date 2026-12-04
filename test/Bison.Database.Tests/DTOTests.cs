@@ -96,7 +96,7 @@ public class DTOTests
         using var dbOptions = new DbOptions();
         var db = new ObservationService(new DatabaseRepository(dbOptions.BisonDbContext));
 
-        var obsDTO = new ObservationDTO(123, "time", new UserDTO("123", "name", "test@example.com"), new TaxonDTO("", "taxonName", null), "desc");
+        var obsDTO = new ObservationDTO(123, "time", "time", new UserDTO("123", "name", "test@example.com"), new TaxonDTO("", "taxonName", null), "desc");
 
         //Act
         var obs = await db.ToObservationAsync(obsDTO);
@@ -125,6 +125,7 @@ public class DTOTests
         obs.Should().NotBeNull();
         obs.Id.Should().Be(obsDTO.Id);
         obs.CreatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(obsDTO.CreatedAt);
+        obs.UpdatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(obsDTO.UpdatedAt);
         IUserService.ToUserDTO(obs.Author).Should().Be(obsDTO.Author);
         obs.Taxon.VernacularName.Should().Be(obsDTO.Taxon.VernacularName);
         obs.Text.Should().Be(obsDTO.Description);
@@ -150,6 +151,7 @@ public class DTOTests
         ppl.Should().NotBeNull();
         ppl.Id.Should().Be(pplDTO.Id);
         ppl.CreatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(pplDTO.CreatedAt);
+        ppl.UpdatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(pplDTO.UpdatedAt);
         ppl.Observation.Id.Should().Be(pplDTO.ObservationId);
         IUserService.ToUserDTO(ppl.Author).Should().Be(pplDTO.Author);
         ppl.Taxon.VernacularName.Should().Be(pplDTO.Taxon.VernacularName);
@@ -163,7 +165,7 @@ public class DTOTests
         using var dbOptions = new DbOptions();
         var db = new ProposalService(new DatabaseRepository(dbOptions.BisonDbContext));
 
-        var pplDTO = new ProposalDTO(123, "time", 0, new UserDTO("123", "name", "test@example.com"), new TaxonDTO("", "taxonName", null), "desc");
+        var pplDTO = new ProposalDTO(123, "time", "time", 0, new UserDTO("123", "name", "test@example.com"), new TaxonDTO("", "taxonName", null), "desc");
 
         //Act
         var ppl = await db.ToProposalAsync(pplDTO);
@@ -193,6 +195,7 @@ public class DTOTests
         ppl.Should().NotBeNull();
         ppl.Id.Should().Be(pplDTO.Id);
         ppl.CreatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(pplDTO.CreatedAt);
+        ppl.UpdatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(pplDTO.UpdatedAt);
         ppl.Observation.Id.Should().Be(pplDTO.ObservationId);
         IUserService.ToUserDTO(ppl.Author).Should().Be(pplDTO.Author);
         ppl.Taxon.VernacularName.Should().Be(pplDTO.Taxon.VernacularName);
@@ -231,7 +234,7 @@ public class DTOTests
         using var dbOptions = new DbOptions();
         var db = new CommentService(new DatabaseRepository(dbOptions.BisonDbContext));
 
-        var cmtDTO = new CommentDTO(123, "time", 0, new UserDTO("123", "name", "test@example.com"), "desc");
+        var cmtDTO = new CommentDTO(123, "time", "time", 0, new UserDTO("123", "name", "test@example.com"), "desc");
 
         //Act
         var cmt = await db.ToCommentAsync(cmtDTO);
@@ -261,6 +264,7 @@ public class DTOTests
         cmt.Should().NotBeNull();
         cmt.Id.Should().Be(cmtDTO.Id);
         cmt.CreatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(cmtDTO.CreatedAt);
+        cmt.UpdatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(cmtDTO.UpdatedAt);
         cmt.Observation.Id.Should().Be(cmtDTO.ObservationId);
         IUserService.ToUserDTO(cmt.Author).Should().Be(cmtDTO.Author);
         cmt.Text.Should().Be(cmtDTO.Comment);
@@ -300,7 +304,7 @@ public class DTOTests
 
         var user = new UserDTO("123", "name", "test@example.com");
         var subPostDTO = new SubPostDTO(123,
-            new CommentDTO(1234, "", 123, user, ""),
+            new CommentDTO(1234, "", "time", 123, user, ""),
             null
         );
 
@@ -322,7 +326,7 @@ public class DTOTests
         var user = new UserDTO("123", "name", "test@example.com");
         var subPostDTO = new SubPostDTO(123,
             null,
-            new ProposalDTO(1234, "", 123, user, new TaxonDTO("", "", null), "")
+            new ProposalDTO(1234, "", "time", 123, user, new TaxonDTO("", "", null), "")
         );
 
         //Act
@@ -346,13 +350,14 @@ public class DTOTests
         var post = postList[0];
 
         //Act
-        var postDTO = IObservationService.ToPostDTO(post);
+        var postDTO = IObservationService.ToSubPostDTO(post);
 
         //Assert
         postDTO.Should().NotBeNull();
         post.Should().NotBeNull();
         post.Id.Should().Be(postDTO.CommentDTO?.Id ?? postDTO.ProposalDTO?.Id);
         post.CreatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(postDTO.CommentDTO?.CreatedAt ?? postDTO.ProposalDTO?.CreatedAt);
+        post.UpdatedAt.ToString(IDatabaseRepository.DATE_FORMAT).Should().Be(postDTO.CommentDTO?.UpdatedAt ?? postDTO.ProposalDTO?.UpdatedAt);
         3.Should().Be(postDTO.ObservationId);
         IUserService.ToUserDTO(post.Author).Should().Be(postDTO.CommentDTO?.Author ?? postDTO.ProposalDTO?.Author);
         post.Text.Should().Be(postDTO.CommentDTO?.Comment ?? postDTO.ProposalDTO?.Text);
@@ -371,7 +376,7 @@ public class DTOTests
         //Act
         try
         {
-            IObservationService.ToPostDTO(post);
+            IObservationService.ToSubPostDTO(post);
 
             //Assert
             Assert.Fail("Should've thrown an exception by now lol");
@@ -393,8 +398,8 @@ public class DTOTests
         var user = new UserDTO("", "", "");
         var post = new SubPostDTO(
             1,
-            new CommentDTO(2, "", 1, user, ""),
-            new ProposalDTO(3, "", 1, user, new TaxonDTO("", "", null), "")
+            new CommentDTO(2, "", "time", 1, user, ""),
+            new ProposalDTO(3, "", "time", 1, user, new TaxonDTO("", "", null), "")
         );
 
         //Act
