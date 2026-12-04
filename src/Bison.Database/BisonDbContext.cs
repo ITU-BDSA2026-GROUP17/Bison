@@ -38,7 +38,8 @@ public class BisonDbContext(DbContextOptions<BisonDbContext> options) : Identity
             if (entity.Entity is Post post)
             {
                 var curr = DateTime.Now;
-                post.UpdatedAt = curr.AddTicks(-(curr.Ticks % TimeSpan.TicksPerSecond)); // remove sub-second precision
+                curr = curr.AddTicks(-(curr.Ticks % TimeSpan.TicksPerSecond)); // remove sub-second precision
+                post.UpdatedAt = curr;
 
                 if (entity.State == EntityState.Added)
                     post.CreatedAt = curr;

@@ -24,7 +24,7 @@
                     </strong>
                     @Model.Observation.Description
                     <small>&mdash; (@(Model.Observation.Taxon.VernacularName is not null ? Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId)) @Model.Observation.CreatedAt
-                        @if (string.Compare(Model.Observation.CreatedAt, Model.Observation.UpdatedAt) < 0) {
+                        @if (Model.Observation.Edited) {
                             @:(Edited)
                         }
                     </small>
@@ -71,7 +71,7 @@
                             </strong>
                             @comment.Comment
                             <small>&mdash; @comment.CreatedAt
-                                @if (string.Compare(comment.CreatedAt, comment.UpdatedAt) < 0) {
+                                @if (comment.Edited) {
                                     @:(Edited)
                                 }
                             </small>
@@ -97,7 +97,7 @@
                             <br>
                             @proposal.Text
                             <small>&mdash; @proposal.CreatedAt
-                                @if (string.Compare(proposal.CreatedAt, proposal.UpdatedAt) < 0) {
+                                @if (proposal.Edited) {
                                     @:(Edited)
                                 }
                             </small>
