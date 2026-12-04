@@ -39,10 +39,10 @@ public class CreateObservationInputModel
     )]
     public IFormFile? Photo { get; set; } = default;
 
-    [Required]
+
     [DataType(DataType.Text)]
     [Display(Name = "License")]
-    public string License { get; set; } = default!;
+    public string? License { get; set; } = default!;
 }
 
 public partial class PublicModel(
@@ -172,8 +172,21 @@ public partial class PublicModel(
         {
             Console.WriteLine(e);
         }
+        Bison.Models.License? license = null;
+        if (picturePath != null)
+        {
+            if (Input.License == null)
+            {
+                ModelState.AddModelError("Input.License", "A License must be chosen when a picture is attached.");
+                return await OnGet(page, taxonId);
+            }
+            else
+            {
+                license = (Bison.Models.License)Int32.Parse(Input.License);
+            }
+        }
+        var obs = await _service.CreateObservationAsync(userId, taxon.DwCId, Input.Observation, picturePath, license);
 
-        var obs = await _service.CreateObservationAsync(userId, taxon.DwCId, Input.Observation, picturePath, (Bison.Models.License)Int32.Parse(Input.License));
 
         LogCreatedObservation(_logger, obs.Id);
 
