@@ -23,11 +23,29 @@ public class BisonDbContext(DbContextOptions<BisonDbContext> options) : Identity
         modelBuilder.Entity<Comment>();
         modelBuilder.Entity<Proposal>();
         modelBuilder.Entity<Post>()
-            .Property(pro => pro.CreatedAt)
-            .HasDefaultValueSql("CURRENT_TIMESTAMP");
-        modelBuilder.Entity<Post>()
             .Navigation(pro => pro.Author)
             .AutoInclude();
+    }
+
+    public async Task<int> SaveChangesAsync()
+    {
+        var selectedEntityList = ChangeTracker.Entries()
+            .Where(x => (x.Entity is Post) &&
+                        (x.State == EntityState.Added || x.State == EntityState.Modified)).ToList();
+
+        selectedEntityList.ForEach(entity =>
+        {
+            if (entity.Entity is Post post)
+            {
+                var curr = DateTime.Now;
+                post.UpdatedAt = curr;
+
+                if (entity.State == EntityState.Added)
+                    post.CreatedAt = curr;
+            }
+        });
+
+        return await base.SaveChangesAsync();
     }
 }
 

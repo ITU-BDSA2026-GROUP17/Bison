@@ -218,6 +218,7 @@ public class ObservationServiceIntegrationTests
         var oldDescription = obs.Description;
         var oldPicturePath = obs.PicturePath;
         var oldId = obs.Id;
+        obs.Edited.Should().BeFalse();
 
         //Act
         var editedObs = await db.EditObservationAsync(obs.Id, null, newDescription.Item);
@@ -228,6 +229,7 @@ public class ObservationServiceIntegrationTests
         editedObs.Description.Should().NotBe(oldDescription);
         editedObs.PicturePath.Should().Be(oldPicturePath);
         editedObs.Id.Should().Be(oldId);
+        editedObs.Edited.Should().BeTrue();
     }
 
     [Fact]
@@ -247,6 +249,7 @@ public class ObservationServiceIntegrationTests
         var oldDescription = obs.Description;
         var oldPicturePath = obs.PicturePath;
         var oldId = obs.Id;
+        obs.Edited.Should().BeFalse();
 
         //Act
         var editedObs = await db.EditObservationAsync(obs.Id, newTaxon.DWC_TaxonId);
@@ -258,5 +261,6 @@ public class ObservationServiceIntegrationTests
         editedObs.Description.Should().Be(oldDescription);
         editedObs.PicturePath.Should().Be(oldPicturePath);
         editedObs.Id.Should().Be(oldId);
+        editedObs.Edited.Should().BeTrue();
     }
 }

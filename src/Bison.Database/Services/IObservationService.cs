@@ -17,13 +17,15 @@ public interface IObservationService
         return new ObservationDTO(
             observation.Id,
             observation.CreatedAt.ToString(IDatabaseRepository.DATE_FORMAT),
+            observation.UpdatedAt.ToString(IDatabaseRepository.DATE_FORMAT),
+            observation.CreatedAt < observation.UpdatedAt,
             IUserService.ToUserDTO(observation.Author),
             ITaxonService.ToTaxonDTO(observation.Taxon),
             observation.Text,
             observation.PicturePath
         );
     }
-    public static SubPostDTO ToPostDTO(Post post)
+    public static SubPostDTO ToSubPostDTO(Post post)
     {
         if (post is Comment comment)
         {
@@ -49,6 +51,6 @@ public interface IObservationService
 
 // CreatedAt should preferably be a DateTime if localization across different date formats is needed
 // However, for now it will be ISO 8601 string
-public record ObservationDTO(int Id, string CreatedAt, UserDTO Author, TaxonDTO Taxon, string Description, string? PicturePath = null);
+public record ObservationDTO(int Id, string CreatedAt, string UpdatedAt, bool Edited, UserDTO Author, TaxonDTO Taxon, string Description, string? PicturePath = null);
 
 public record SubPostDTO(int ObservationId, CommentDTO? CommentDTO, ProposalDTO? ProposalDTO);
