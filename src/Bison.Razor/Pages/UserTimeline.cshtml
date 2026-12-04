@@ -11,15 +11,19 @@
     @if (Model.Observations is not null && Model.Observations.Any())
     {
         <ul id="messagelist" class="observations">
-            @foreach (var ob in Model.Observations)
+            @foreach (var obs in Model.Observations)
             {
                 <li>
                     <p>
                         <strong>
-                            <a href="/obs/@ob.Author.Username">@ob.Author.Name</a>
+                            <a href="/obs/@obs.Author.Username">@obs.Author.Name</a>
                         </strong>
-                        <a style="color:black;" href="/ob/@ob.Id">@ob.Description</a>
-                        <small>&mdash; (@(ob.Taxon.VernacularName is not null ? ob.Taxon.VernacularName : ob.Taxon.DwCId)) @ob.CreatedAt</small>
+                        <a style="color:black;" href="/ob/@obs.Id">@obs.Description</a>
+                        <small>&mdash; (@(obs.Taxon.VernacularName is not null ? obs.Taxon.VernacularName : obs.Taxon.DwCId)) @obs.CreatedAt
+                            @if (string.Compare(obs.CreatedAt, obs.UpdatedAt) < 0) {
+                                @:(Edited)
+                            }
+                        </small>
                     </p>
                 </li>
             }

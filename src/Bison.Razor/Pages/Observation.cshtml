@@ -23,7 +23,11 @@
                         <a href="/obs/@Model.Observation.Author.Username">@Model.Observation.Author.Name</a>
                     </strong>
                     @Model.Observation.Description
-                    <small>&mdash; (@(Model.Observation.Taxon.VernacularName is not null ? Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId)) @Model.Observation.CreatedAt</small>
+                    <small>&mdash; (@(Model.Observation.Taxon.VernacularName is not null ? Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId)) @Model.Observation.CreatedAt
+                        @if (string.Compare(Model.Observation.CreatedAt, Model.Observation.UpdatedAt) < 0) {
+                            @:(Edited)
+                        }
+                    </small>
                     @if (Model.Observation.Author.Username == User.Identity?.Name)
                     {
                         <a
@@ -66,7 +70,11 @@
                                 <a href="/obs/@comment.Author.Username">@comment.Author.Name</a>
                             </strong>
                             @comment.Comment
-                            <small>&mdash; @comment.CreatedAt</small>
+                            <small>&mdash; @comment.CreatedAt
+                                @if (string.Compare(comment.CreatedAt, comment.UpdatedAt) < 0) {
+                                    @:(Edited)
+                                }
+                            </small>
                             @if (comment.Author.Username == User.Identity?.Name)
                             {
                                 <a
@@ -88,7 +96,11 @@
                             PROPOSES: "@(proposal.Taxon.VernacularName is not null ? proposal.Taxon.VernacularName : proposal.Taxon.DwCId)"
                             <br>
                             @proposal.Text
-                            <small>&mdash; @proposal.CreatedAt</small>
+                            <small>&mdash; @proposal.CreatedAt
+                                @if (string.Compare(proposal.CreatedAt, proposal.UpdatedAt) < 0) {
+                                    @:(Edited)
+                                }
+                            </small>
                             @if (proposal.Author.Username == User.Identity?.Name)
                             {
                                 <a
