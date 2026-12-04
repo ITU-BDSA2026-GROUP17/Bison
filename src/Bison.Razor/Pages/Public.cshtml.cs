@@ -38,6 +38,11 @@ public class CreateObservationInputModel
         ErrorMessage = "Your photo must be less than 5 megabytes"
     )]
     public IFormFile? Photo { get; set; } = default;
+
+    [Required]
+    [DataType(DataType.Text)]
+    [Display(Name = "License")]
+    public string License { get; set; } = default!;
 }
 
 public partial class PublicModel(
@@ -64,6 +69,7 @@ public partial class PublicModel(
     public string? ForwardUrl;
     public List<ObservationDTO>? Observations { get; set; }
     public List<SelectListItem> Taxons { get; set; } = [];
+    public List<SelectListItem> Licenses { get; set; } = [];
 
     [BindProperty]
     public CreateObservationInputModel Input { get; set; } = default!;
@@ -73,11 +79,17 @@ public partial class PublicModel(
         BisonLogger.LogRequestWithParams(_logger, "GET", "Public", [page, taxonId]);
 
         if (User.Identity is not null && User.Identity.IsAuthenticated)
+        {
             Taxons = [..
                 (await _taxonService.GetTaxonsAsync())
                 .Where(t => t.VernacularName != null)
                 .Select(t => new SelectListItem(t.VernacularName, t.DwCId))
             ];
+            Licenses = [..
+                Bison.Models.License.GetNames(typeof(Bison.Models.License)).ToList()
+                .Select((l,index) => new SelectListItem(l, index.ToString()))
+           ];
+        }
 
         page = page < 2 ? 1 : page;
 
@@ -118,7 +130,7 @@ public partial class PublicModel(
 
     public async Task<ActionResult> OnPostAsync([FromQuery] int page = 0, [FromQuery] string taxonId = "")
     {
-        BisonLogger.LogRequestWithParams(_logger, "POST", "Public", [page, taxonId, Input.Observation, Input.TaxonId, Input.Photo]);
+        BisonLogger.LogRequestWithParams(_logger, "POST", "Public", [page, taxonId, Input.Observation, Input.TaxonId, Input.Photo, Input.License]);
 
         var userId = _userManager.GetUserId(User);
         if (!_signInManager.IsSignedIn(User) || userId is null)
@@ -161,7 +173,7 @@ public partial class PublicModel(
             Console.WriteLine(e);
         }
 
-        var obs = await _service.CreateObservationAsync(userId, taxon.DwCId, Input.Observation, picturePath);
+        var obs = await _service.CreateObservationAsync(userId, taxon.DwCId, Input.Observation, picturePath, (Bison.Models.License)Int32.Parse(Input.License));
 
         LogCreatedObservation(_logger, obs.Id);
 

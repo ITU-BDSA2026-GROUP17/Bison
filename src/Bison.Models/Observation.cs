@@ -4,6 +4,7 @@ namespace Bison.Models;
 public sealed class Observation : Post, IEquatable<Observation>
 #pragma warning restore CS0659 // Type overrides Object.Equals(object o) but does not override Object.GetHashCode()
 {
+    public License? License;
     public required Taxon Taxon { get; set; }
     public string? PicturePath { get; set; }
 
@@ -37,4 +38,3 @@ public sealed class Observation : Post, IEquatable<Observation>
         }
     }
 }
-

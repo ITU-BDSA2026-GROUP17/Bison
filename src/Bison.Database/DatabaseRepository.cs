@@ -130,7 +130,7 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
         }
         return await query.ToListAsync();
     }
-    public async Task<Observation> CreateObservation(string userId, string taxonId, string observation, string? picturePath = null)
+    public async Task<Observation> CreateObservation(string userId, string taxonId, string observation, string? picturePath = null, License? license = null)
     {
         var author = await _dbContext.Users.FindAsync(userId)
             ?? throw new UserDoesNotExistException(userId);
@@ -141,7 +141,8 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
             Author = author,
             Text = observation,
             Taxon = taxon,
-            PicturePath = picturePath
+            PicturePath = picturePath,
+            License = license
         });
         await _dbContext.SaveChangesAsync();
         return (Observation)res.Entity;
