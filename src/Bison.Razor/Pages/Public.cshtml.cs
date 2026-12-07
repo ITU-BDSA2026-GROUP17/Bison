@@ -42,7 +42,7 @@ public class CreateObservationInputModel
 
     [DataType(DataType.Text)]
     [Display(Name = "License")]
-    public string? License { get; set; } = default!;
+    public License? License { get; set; } = default!;
 }
 
 public partial class PublicModel(
@@ -86,8 +86,8 @@ public partial class PublicModel(
                 .Select(t => new SelectListItem(t.VernacularName, t.DwCId))
             ];
             Licenses = [..
-                Bison.Models.License.GetNames(typeof(Bison.Models.License)).ToList()
-                .Select((l,index) => new SelectListItem(l, index.ToString()))
+                Enum.GetValues<License>().ToList()
+                .Select((l) => new SelectListItem(EnumExtensions.ToNameString(l), ((int)l).ToString()))
            ];
         }
 
@@ -172,7 +172,9 @@ public partial class PublicModel(
         {
             Console.WriteLine(e);
         }
+
         Bison.Models.License? license = null;
+
         if (picturePath != null)
         {
             if (Input.License == null)
@@ -182,7 +184,9 @@ public partial class PublicModel(
             }
             else
             {
-                license = (Bison.Models.License)Int32.Parse(Input.License);
+                license = Input.License;
+                Console.WriteLine("Picture allowed and license ", EnumExtensions.ToNameString(license), " was selected");
+                LogSelectLicense(_logger, EnumExtensions.ToNameString(license));
             }
         }
         var obs = await _service.CreateObservationAsync(userId, taxon.DwCId, Input.Observation, picturePath, license);
@@ -205,4 +209,7 @@ public partial class PublicModel(
 
     [LoggerMessage(Level = LogLevel.Trace, Message = "Created observation with id {obsId}")]
     public static partial void LogCreatedObservation(ILogger logger, int obsId);
+    [LoggerMessage(Level = LogLevel.Trace, Message = "Picture allowed and license {licenseName} was selected")]
+    public static partial void LogSelectLicense(ILogger logger, string licenseName);
+
 }
