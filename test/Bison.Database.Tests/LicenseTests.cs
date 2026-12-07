@@ -22,7 +22,6 @@ public class LicenseTests
             license.Item1.ToNameString().Should().Be(license.Item2);
             license.Item1.ToDescriptionString().Should().Be(license.Item3);
         }
-
     }
 
     [Fact]
@@ -46,5 +45,4 @@ public class LicenseTests
             descriptionList[i].Should().Be(list[i].Item3);
         }
     }
-
 }

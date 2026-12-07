@@ -3,7 +3,6 @@ namespace Bison.Models;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
-
 public enum License
 {
     // All fields must have a name and description.
@@ -45,7 +44,6 @@ public static class EnumExtensions
 
         string val = attr!.Name;
         return val!;
-
     }
     public static string ToNameString(this License license)
     {
@@ -58,7 +56,6 @@ public static class EnumExtensions
 
         string val = attr!.Name;
         return val!;
-
     }
     public static List<string> NameList()
     {

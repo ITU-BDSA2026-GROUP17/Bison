@@ -209,7 +209,7 @@ public partial class PublicModel(
 
     [LoggerMessage(Level = LogLevel.Trace, Message = "Created observation with id {obsId}")]
     public static partial void LogCreatedObservation(ILogger logger, int obsId);
+
     [LoggerMessage(Level = LogLevel.Trace, Message = "Picture allowed and license {licenseName} was selected")]
     public static partial void LogSelectLicense(ILogger logger, string licenseName);
-
 }
