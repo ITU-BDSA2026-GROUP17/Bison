@@ -39,7 +39,6 @@ public class CreateObservationInputModel
     )]
     public IFormFile? Photo { get; set; } = default;
 
-
     [DataType(DataType.Text)]
     [Display(Name = "License")]
     public License? License { get; set; } = default!;
@@ -185,12 +184,11 @@ public partial class PublicModel(
             else
             {
                 license = Input.License;
-                Console.WriteLine("Picture allowed and license ", EnumExtensions.ToNameString(license), " was selected");
-                LogSelectLicense(_logger, EnumExtensions.ToNameString(license));
+                Console.WriteLine("Picture allowed and license ", license.ToNameString(), " was selected");
+                LogSelectLicense(_logger, license.ToNameString() ?? "N/A");
             }
         }
         var obs = await _service.CreateObservationAsync(userId, taxon.DwCId, Input.Observation, picturePath, license);
-
 
         LogCreatedObservation(_logger, obs.Id);
 
