@@ -51,7 +51,11 @@
                         </strong>
                         <a style="color:black;" href="/ob/@obs.Id">@obs.Description</a>
                         <small>&mdash; (@(obs.Taxon.VernacularName is not null ? obs.Taxon.VernacularName : obs.Taxon.DwCId))
-                            @obs.CreatedAt</small>
+                            @obs.CreatedAt
+                             @if (obs.Edited) {
+                                @:(Edited)
+                            }
+                         </small>
                         </p>
                     </li>
                 }

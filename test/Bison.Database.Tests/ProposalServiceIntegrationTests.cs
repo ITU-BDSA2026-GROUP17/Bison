@@ -252,10 +252,12 @@ public class ProposalServiceIntegrationTests
 
         //Assert
         pplDTO.Should().NotBeNull();
+        pplDTO.Edited.Should().BeFalse();
         finalDTO.Should().NotBeNull();
         finalDTO.Text.Should().NotBe(pplDTO.Text);
         finalDTO.Text.Should().Be("woah! new text: " + text.Item.Length);
         finalDTO.Taxon.DwCId.Should().Be(pplDTO.Taxon.DwCId); // did not get edited
+        finalDTO.Edited.Should().BeTrue();
     }
     [Property]
     public static async Task EditNonExistantProposalTest(NonWhiteSpaceString text, int postId)

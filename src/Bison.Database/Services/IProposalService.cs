@@ -13,6 +13,8 @@ public interface IProposalService
         return new ProposalDTO(
             proposal.Id,
             proposal.CreatedAt.ToString(IDatabaseRepository.DATE_FORMAT),
+            proposal.UpdatedAt.ToString(IDatabaseRepository.DATE_FORMAT),
+            proposal.CreatedAt < proposal.UpdatedAt,
             proposal.Observation.Id,
             IUserService.ToUserDTO(proposal.Author),
             ITaxonService.ToTaxonDTO(proposal.Taxon),
@@ -23,4 +25,4 @@ public interface IProposalService
     public Task<Proposal?> ToProposalAsync(ProposalDTO proposalDTO);
 }
 
-public record ProposalDTO(int Id, string CreatedAt, int ObservationId, UserDTO Author, TaxonDTO Taxon, string Text);
+public record ProposalDTO(int Id, string CreatedAt, string UpdatedAt, bool Edited, int ObservationId, UserDTO Author, TaxonDTO Taxon, string Text);

@@ -32,7 +32,10 @@
                     @Model.Observation.Description
                     <small>&mdash; (@(Model.Observation.Taxon.VernacularName is not null ?
                                                                                                 Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId))
-                        @Model.Observation.CreatedAt</small>
+                        @Model.Observation.CreatedAt 
+                    @if (Model.Observation.Edited) {
+                            @:(Edited)
+                        }</small>
                         @if (Model.Observation.Author.Username == User.Identity?.Name)
                         {
                             <a style="color:black;"
@@ -75,7 +78,11 @@
                                     <a href="/obs/@comment.Author.Username">@comment.Author.Name</a>
                                 </strong>
                                 @comment.Comment
-                                <small>&mdash; @comment.CreatedAt</small>
+                                <small>&mdash; @comment.CreatedAt
+                                @if (comment.Edited) {
+                                    @:(Edited)
+                                }
+                                </small>
                                 @if (comment.Author.Username == User.Identity?.Name)
                                 {
                                     <a style="color:black;" href="/post/@(comment.Id)/edit?returnUrl=%2Fob%2F@(Model.Observation.Id)">
@@ -96,7 +103,11 @@
                                                                                                                 proposal.Taxon.DwCId)"
                                 <br>
                                 @proposal.Text
-                                <small>&mdash; @proposal.CreatedAt</small>
+                                <small>&mdash; @proposal.CreatedAt
+                                @if (proposal.Edited) {
+                                    @:(Edited)
+                                }
+                                </small>
                                 @if (proposal.Author.Username == User.Identity?.Name)
                                 {
                                     <a style="color:black;" href="/post/@(proposal.Id)/edit?returnUrl=%2Fob%2F@(Model.Observation.Id)">

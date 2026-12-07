@@ -49,7 +49,7 @@ public class ObservationService(IDatabaseRepository databaseRepository) : IObser
     public async Task<List<SubPostDTO>> GetSubPostsAsync(int id, int? limit = null, int? skip = null)
     {
         var obs = await _repository.GetSubpostsForObservation(id, limit, skip);
-        return [.. obs.Select(IObservationService.ToPostDTO)];
+        return [.. obs.Select(IObservationService.ToSubPostDTO)];
     }
 
     public async Task<Observation?> ToObservationAsync(ObservationDTO observationDTO)
