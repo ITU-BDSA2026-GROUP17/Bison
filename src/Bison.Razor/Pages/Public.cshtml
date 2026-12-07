@@ -52,27 +52,28 @@
                         <a style="color:black;" href="/ob/@obs.Id">@obs.Description</a>
                         <small>&mdash; (@(obs.Taxon.VernacularName is not null ? obs.Taxon.VernacularName : obs.Taxon.DwCId))
                             @obs.CreatedAt
-                             @if (obs.Edited) {
+                            @if (obs.Edited)
+                            {
                                 @:(Edited)
                             }
-                         </small>
-                        </p>
-                    </li>
-                }
-            </ul>
-        }
+                        </small>
+                    </p>
+                </li>
+            }
+        </ul>
+    }
     else
+    {
+        <em>There are no observations so far.</em>
+    }
+    <div style="display: flex; min-width: 100%;">
+        @if (Model.BackwardUrl is not null)
         {
-            <em>There are no observations so far.</em>
+            <a href="@Model.BackwardUrl" style="justify-self: flex-start; width: 100%;">Previous Page</a>
         }
-        <div style="display: flex; min-width: 100%;">
-            @if (Model.BackwardUrl is not null)
-            {
-                <a href="@Model.BackwardUrl" style="justify-self: flex-start; width: 100%;">Previous Page</a>
-            }
-            @if (Model.ForwardUrl is not null)
-            {
-                <a href="@Model.ForwardUrl" style="justify-self: flex-end; width: 100%; text-align: right;">Next Page</a>
-            }
-        </div>
+        @if (Model.ForwardUrl is not null)
+        {
+            <a href="@Model.ForwardUrl" style="justify-self: flex-end; width: 100%; text-align: right;">Next Page</a>
+        }
     </div>
+</div>
