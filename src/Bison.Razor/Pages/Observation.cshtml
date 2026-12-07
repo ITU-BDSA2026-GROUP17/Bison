@@ -15,7 +15,14 @@
         <ul id="messagelist" class="observations">
             @if (Model.Observation.PicturePath is not null)
             {
-                <img src="@Url.Content("~/pictures/" + Model.Observation.PicturePath)" style="max-width:300px; max-height:300px; aspect-ratio:auto">
+                <img src="@Url.Content("~/pictures/" + Model.Observation.PicturePath)"
+                     style="max-width:300px; max-height:300px; aspect-ratio:auto">
+                <br />
+                @if (Model.Observation.License is not null)
+                {
+                    <p>LICENSE: @Model.Observation.License.ToNameString()</p>
+                    <p>LICENSE DESCRIPTION: @Model.Observation.License.ToDescriptionString()</p>
+                }
             }
             <li>
                 <p>
@@ -23,34 +30,37 @@
                         <a href="/obs/@Model.Observation.Author.Username">@Model.Observation.Author.Name</a>
                     </strong>
                     @Model.Observation.Description
-                    <small>&mdash; (@(Model.Observation.Taxon.VernacularName is not null ? Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId)) @Model.Observation.CreatedAt
-                        @if (Model.Observation.Edited) {
+                    <small>&mdash; (@(Model.Observation.Taxon.VernacularName is not null ?
+                                            Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId))
+                        @Model.Observation.CreatedAt
+                        @if (Model.Observation.Edited)
+                        {
                             @:(Edited)
                         }
                     </small>
                     @if (Model.Observation.Author.Username == User.Identity?.Name)
                     {
-                        <a
-                            style="color:black;"
-                            href="/post/@(Model.Observation.Id)/edit?returnUrl=%2Fob%2F@(Model.Observation.Id)"
-                        >
+                        <a style="color:black;"
+                           href="/post/@(Model.Observation.Id)/edit?returnUrl=%2Fob%2F@(Model.Observation.Id)">
                             <button>Edit</button>
                         </a>
                     }
                 </p>
             </li>
         </ul>
-        @if (signInManager.IsSignedIn(User)) {
+        @if (signInManager.IsSignedIn(User))
+        {
             <div class="observationbox">
                 <h3>Have a comment, @((await userManager.GetUserAsync(User))?.Name)?</h3>
-                @using (Html.BeginForm(FormMethod.Post, new { enctype="multipart/form-data"})) {
+                @using (Html.BeginForm(FormMethod.Post, new { enctype = "multipart/form-data" }))
+                {
                     <div class="form-floating mb-3">
                         @Html.TextBoxFor(model => model.Input.Text)
                         @Html.ValidationMessageFor(model => model.Input.Text)
                     </div>
                     <div class="form-floating mb-3">
-                       	@Html.DropDownListFor(model => model.Input.TaxonId, Model.Taxons, "Select a Taxonomy", "")
-                       	@Html.ValidationMessageFor(model => model.Input.TaxonId)
+                        @Html.DropDownListFor(model => model.Input.TaxonId, Model.Taxons, "Select a Taxonomy", "")
+                        @Html.ValidationMessageFor(model => model.Input.TaxonId)
                         <span>Psst, choose "None" for a normal comment!</span>
                     </div>
                     <div>
@@ -62,7 +72,7 @@
         <ul id="messagelist" class="observations">
             @foreach (var subpost in Model.Subposts)
             {
-                @if(subpost.CommentDTO is CommentDTO comment)
+                @if (subpost.CommentDTO is CommentDTO comment)
                 {
                     <li>
                         <p>
@@ -71,42 +81,40 @@
                             </strong>
                             @comment.Comment
                             <small>&mdash; @comment.CreatedAt
-                                @if (comment.Edited) {
+                                @if (comment.Edited)
+                                {
                                     @:(Edited)
                                 }
                             </small>
                             @if (comment.Author.Username == User.Identity?.Name)
                             {
-                                <a
-                                    style="color:black;"
-                                    href="/post/@(comment.Id)/edit?returnUrl=%2Fob%2F@(Model.Observation.Id)"
-                                >
+                                <a style="color:black;" href="/post/@(comment.Id)/edit?returnUrl=%2Fob%2F@(Model.Observation.Id)">
                                     <button>Edit</button>
                                 </a>
                             }
                         </p>
                     </li>
-                } else if(subpost.ProposalDTO is ProposalDTO proposal)
+                }
+                else if (subpost.ProposalDTO is ProposalDTO proposal)
                 {
                     <li>
                         <p>
                             <strong>
                                 <a href="/obs/@proposal.Author.Username">@proposal.Author.Name</a>
                             </strong>
-                            PROPOSES: "@(proposal.Taxon.VernacularName is not null ? proposal.Taxon.VernacularName : proposal.Taxon.DwCId)"
+                            PROPOSES: "@(proposal.Taxon.VernacularName is not null ? proposal.Taxon.VernacularName :
+                                                                                                                                                                                                    proposal.Taxon.DwCId)"
                             <br>
                             @proposal.Text
                             <small>&mdash; @proposal.CreatedAt
-                                @if (proposal.Edited) {
+                                @if (proposal.Edited)
+                                {
                                     @:(Edited)
                                 }
                             </small>
                             @if (proposal.Author.Username == User.Identity?.Name)
                             {
-                                <a
-                                    style="color:black;"
-                                    href="/post/@(proposal.Id)/edit?returnUrl=%2Fob%2F@(Model.Observation.Id)"
-                                >
+                                <a style="color:black;" href="/post/@(proposal.Id)/edit?returnUrl=%2Fob%2F@(Model.Observation.Id)">
                                     <button>Edit</button>
                                 </a>
                             }
@@ -122,10 +130,12 @@
     }
 
     <div style="display: flex; min-width: 100%;">
-        @if (Model.BackwardUrl is not null) {
+        @if (Model.BackwardUrl is not null)
+        {
             <a href="@Model.BackwardUrl" style="justify-self: flex-start; width: 100%;">Previous Page</a>
         }
-        @if (Model.ForwardUrl is not null) {
+        @if (Model.ForwardUrl is not null)
+        {
             <a href="@Model.ForwardUrl" style="justify-self: flex-end; width: 100%; text-align: right;">Next Page</a>
         }
     </div>
