@@ -136,4 +136,60 @@ public partial class UITests : PageTest
         AxeResult axeResults = await Page!.RunAxe();
         Assert.That(axeResults.Violations, Is.Null.Or.Empty);
     }
+
+    [Test]
+    public async Task SelectedLicenseIsShown()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("Heron at Dr Byen");
+        await Page.Locator("#Input_Observation").PressAsync("Enter");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:c28811f4-f785-ea11-aa77-501ac539d1ea"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Choose File" }).SetInputFilesAsync(["../../../../../pictures/heron.jpg"]);
+        await Page.Locator("#Input_License").SelectOptionAsync(["1"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Heron at Dr Byen" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("LICENSE: CC-BY-NC 4.0");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("LICENSE DESCRIPTION: Creative Commons — Attribution and Non-Commercial");
+    }
+    [Test]
+    public async Task ObservationWithImageRequiresLicense()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("Test");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:2a5767e4-f785-ea11-aa77-501ac539d1ea"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Choose File" }).SetInputFilesAsync(["../../../../../pictures/heron.jpg"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("A License must be chosen when a picture is attached.");
+    }
+
+    [Test]
+    public async Task ObservationWithoutImageDoesNotShowLicense()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("Test1");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:a15367e4-f785-ea11-aa77-501ac539d1ea"]);
+        await Page.Locator("#Input_License").SelectOptionAsync(["1"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Test1" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Main)).Not.ToContainTextAsync("LICENSE: CC-BY-NC 4.0");
+    }
+
+    [Test]
+    public async Task ObservationWithoutImageDoesNotRequireLicense()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("Test1");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:2a5767e4-f785-ea11-aa77-501ac539d1ea"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Main)).Not.ToContainTextAsync("A License must be chosen when a picture is attached.");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Test1");
+    }
 }
