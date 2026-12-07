@@ -87,7 +87,7 @@ public partial class PublicModel(
             ];
             Licenses = [..
                 Enum.GetValues<License>().ToList()
-                .Select((l) => new SelectListItem(EnumExtensions.ToNameString(l), ((int)l).ToString()))
+                .Select((l) => new SelectListItem(l.ToNameString(), ((int)l).ToString()))
            ];
         }
 

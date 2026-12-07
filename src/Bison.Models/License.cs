@@ -47,12 +47,25 @@ public static class EnumExtensions
         return val!;
 
     }
+    public static string ToNameString(this License license)
+    {
+        Type typeOfEnum = license.GetType();
+        var licenseString = license.ToString();
+
+        var fi = typeOfEnum.GetField(licenseString!);
+
+        var attr = (NameAttribute?)fi!.GetCustomAttributes(typeof(NameAttribute), false).FirstOrDefault();
+
+        string val = attr!.Name;
+        return val!;
+
+    }
     public static List<string> NameList()
     {
         List<string> names = [];
         foreach (var value in Enum.GetValues<License>().ToList())
         {
-            var name = ToNameString(value);
+            var name = value.ToNameString();
             if (name is not null)
             {
                 names.Add(name);
@@ -77,13 +90,25 @@ public static class EnumExtensions
         string val = attr!.Description;
         return val!;
     }
+    public static string ToDescriptionString(this License license)
+    {
+        Type typeOfEnum = license.GetType();
+        var licenseString = license.ToString();
+
+        var fi = typeOfEnum.GetField(licenseString!);
+
+        var attr = (DescriptionAttribute?)fi!.GetCustomAttributes(typeof(DescriptionAttribute), false).FirstOrDefault();
+
+        string val = attr!.Description;
+        return val!;
+    }
 
     public static List<string> DescriptionList()
     {
         List<string> descriptions = [];
         foreach (var value in Enum.GetValues<License>().ToList())
         {
-            var description = ToDescriptionString(value);
+            var description = value.ToDescriptionString();
             if (description is not null)
             {
                 descriptions.Add(description);

@@ -20,8 +20,8 @@
                 <br />
                 @if (Model.Observation.License is not null)
                 {
-                    <p>LICENSE: @EnumExtensions.ToNameString(Model.Observation.License)</p>
-                    <p>LICENSE DESCRIPTION: @EnumExtensions.ToDescriptionString(Model.Observation.License)</p>
+                    <p>LICENSE: @Model.Observation.License.ToNameString()</p>
+                    <p>LICENSE DESCRIPTION: @Model.Observation.License.ToDescriptionString()</p>
                 }
             }
             <li>
@@ -31,7 +31,7 @@
                     </strong>
                     @Model.Observation.Description
                     <small>&mdash; (@(Model.Observation.Taxon.VernacularName is not null ?
-                                                                        Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId))
+                                                                                                Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId))
                         @Model.Observation.CreatedAt</small>
                         @if (Model.Observation.Author.Username == User.Identity?.Name)
                         {
@@ -93,7 +93,7 @@
                                     <a href="/obs/@proposal.Author.Username">@proposal.Author.Name</a>
                                 </strong>
                                 PROPOSES: "@(proposal.Taxon.VernacularName is not null ? proposal.Taxon.VernacularName :
-                                                                                proposal.Taxon.DwCId)"
+                                                                                                                proposal.Taxon.DwCId)"
                                 <br>
                                 @proposal.Text
                                 <small>&mdash; @proposal.CreatedAt</small>
