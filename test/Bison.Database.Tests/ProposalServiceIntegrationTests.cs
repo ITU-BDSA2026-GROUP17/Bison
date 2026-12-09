@@ -132,7 +132,7 @@ public class ProposalServiceIntegrationTests
         //Arrange
         using var dbOptions = new DbOptions();
         dbOptions.SeedTaxonsOnly();
-        var taxon = (await ProposalServiceIntegrationTests.TaxonGenerator(dbOptions.BisonDbContext)).Generator.Sample(1)[0];
+        var taxon = (await TaxonGenerator(dbOptions.BisonDbContext)).Generator.Sample(1)[0];
         var repo = new DatabaseRepository(dbOptions.BisonDbContext);
         var user = await repo.CreateUser("testName", "test@example.com", "test");
         var obs = await repo.CreateObservation(user.Id, taxon.DWC_TaxonId, "TestLocation", null);
@@ -164,7 +164,7 @@ public class ProposalServiceIntegrationTests
         var user = await repo.CreateUser("testName", "test@example.com", "test");
         var obs = await repo.CreateObservation(user.Id, taxon.DWC_TaxonId, "TestLocation", null);
         var db = new ProposalService(repo);
-        var userDB = new UserService(repo);
+        var userDB = new UserService(repo, null);
         var obsDB = new ObservationService(repo);
 
         //Act
@@ -206,7 +206,7 @@ public class ProposalServiceIntegrationTests
         var user = await repo.CreateUser("testName", "test@example.com", "test");
         var obs = await repo.CreateObservation(user.Id, taxon1.DWC_TaxonId, "TestLocation", null);
         var db = new ProposalService(repo);
-        var userDB = new UserService(repo);
+        var userDB = new UserService(repo, null);
         var obsDB = new ObservationService(repo);
         var postDB = new PostService(repo);
 
@@ -217,7 +217,7 @@ public class ProposalServiceIntegrationTests
             taxon2.DWC_TaxonId,
             null
         );
-        var finalDTO = (await postDB.GetPostAsync(pplDTO.Id)).Proposal!;
+        var finalDTO = (await postDB.GetPostAsync(pplDTO.Id)).Proposal;
 
         //Assert
         pplDTO.Should().NotBeNull();
@@ -237,7 +237,7 @@ public class ProposalServiceIntegrationTests
         var user = await repo.CreateUser("testName", "test@example.com", "test");
         var obs = await repo.CreateObservation(user.Id, taxon.DWC_TaxonId, "TestLocation", null);
         var db = new ProposalService(repo);
-        var userDB = new UserService(repo);
+        var userDB = new UserService(repo, null);
         var obsDB = new ObservationService(repo);
         var postDB = new PostService(repo);
 
@@ -248,7 +248,7 @@ public class ProposalServiceIntegrationTests
             null,
             "woah! new text: " + text.Item.Length
         );
-        var finalDTO = (await postDB.GetPostAsync(pplDTO.Id)).Proposal!;
+        var finalDTO = (await postDB.GetPostAsync(pplDTO.Id)).Proposal;
 
         //Assert
         pplDTO.Should().NotBeNull();

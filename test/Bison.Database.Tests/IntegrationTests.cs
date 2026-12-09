@@ -15,7 +15,7 @@ public class IntegrationTests
         using var dbOptions = new DbOptions();
         dbOptions.SeedTaxonsOnly();
         var repo = new DatabaseRepository(dbOptions.BisonDbContext);
-        var userService = new UserService(repo);
+        var userService = new UserService(repo, null);
         var observationService = new ObservationService(repo);
         var commentService = new CommentService(repo);
         var proposalService = new ProposalService(repo);

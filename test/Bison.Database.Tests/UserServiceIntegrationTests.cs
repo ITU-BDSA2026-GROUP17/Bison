@@ -18,7 +18,7 @@ public class UserServiceIntegrationTests
         // Arrange
         using var dbOptions = new DbOptions();
         dbOptions.SeedDatabase();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         var user = (await UserGenerator(dbOptions.BisonDbContext)).Generator.Sample(1)[0];
 
@@ -37,7 +37,7 @@ public class UserServiceIntegrationTests
         // Arrange
         using var dbOptions = new DbOptions();
         dbOptions.SeedDatabase();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         var user = (await UserGenerator(dbOptions.BisonDbContext)).Generator.Sample(1)[0];
 
@@ -54,7 +54,7 @@ public class UserServiceIntegrationTests
     {
         // Arrange
         using var dbOptions = new DbOptions();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         // Act
         var userDTO = await db.GetUserByIdAsync(userId.Item);
@@ -68,7 +68,7 @@ public class UserServiceIntegrationTests
     {
         // Arrange
         using var dbOptions = new DbOptions();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         // Act
         var userDTO = await db.GetUserByUserNameAsync(name.Item);
@@ -82,7 +82,7 @@ public class UserServiceIntegrationTests
     {
         // Arrange
         using var dbOptions = new DbOptions();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         // Act
         var userDTO = await db.CreateUserAsync(username.Item, email.Address, name.Item);
@@ -109,7 +109,7 @@ public class UserServiceIntegrationTests
         // Arrange
         using var dbOptions = new DbOptions();
         dbOptions.SeedDatabase();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         // Act
         var user = (await UserGenerator(dbOptions.BisonDbContext)).Generator.Sample(1)[0];
