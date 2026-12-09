@@ -10,6 +10,8 @@ public interface IUserService
     public Task<UserDTO?> GetUserByUserNameAsync(string username);
     public Task<UserDTO> CreateUserAsync(string username, string email, string name);
 
+    public Task<UserDataDTO> GetUserDataAsync(string userId);
+
     public static bool IsValidEmail(string? email)
     {
         if (email is null) return false;
@@ -33,3 +35,4 @@ public interface IUserService
 }
 
 public record UserDTO(string Id, string Name, string? Username);
+public record UserDataDTO(string Id, string Name, string? Username, string? GitHubConnection, string? Email, IEnumerable<(int, int, string)> PostIds);
