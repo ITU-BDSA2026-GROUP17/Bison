@@ -1,0 +1,44 @@
+@page "/me"
+@using Bison.Database.Services
+@using Bison.Models
+@model Bison.Razor.Pages.AboutMeModel
+@inject SignInManager<User> signInManager
+@inject UserManager<User> userManager
+@{
+    ViewData["Title"] = "About Me";
+}
+
+<div>
+    <h2>About Me</h2>
+    <div>
+        <div>
+            @foreach (var tuple in Model.Values) {
+                @if(tuple.Item2 is not null && tuple.Item2.Trim() != "") {
+                    <p>
+                        @(tuple.Item1): @(tuple.Item2.Trim())
+                    </p>
+                }
+            }
+        </div>
+        <div>
+            <p>
+                Your observations;
+                @foreach (var id in Model.ObservationIds) {
+                    <a style="color:black;" href="/ob/@id.Item2">@id.Item1</a>@:,
+                }
+            </p>
+            <p>
+                Your comments;
+                @foreach (var id in Model.CommentIds) {
+                    <a style="color:black;" href="/ob/@id.Item2">@id.Item1</a>@:,
+                }
+            </p>
+            <p>
+                Your proposals;
+                @foreach (var id in Model.ProposalIds) {
+                    <a style="color:black;" href="/ob/@id.Item2">@id.Item1</a>@:,
+                }
+            </p>
+        </div>
+    </div>
+</div>
