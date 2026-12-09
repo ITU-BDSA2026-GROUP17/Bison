@@ -42,7 +42,7 @@ public class UserService(IDatabaseRepository databaseRepository, UserManager<Use
             user.Id,
             user.Name,
             user.UserName,
-            logins.First(l => l.LoginProvider == "GitHub")?.ProviderKey,
+            logins.FirstOrDefault(l => l.LoginProvider == "GitHub")?.ProviderKey,
             user.Email,
             posts.Select(p => (
                 p.Id,
