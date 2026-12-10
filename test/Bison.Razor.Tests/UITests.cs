@@ -192,4 +192,54 @@ public partial class UITests : PageTest
         await Expect(Page.GetByRole(AriaRole.Main)).Not.ToContainTextAsync("A License must be chosen when a picture is attached.");
         await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Test1");
     }
+
+    [Test]
+    public async Task UserHasCorrectInformation()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Id: ");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Name: Test User");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Username: testuser");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Email: test@example.com");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Your observations;");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Your comments;");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Your proposals;");
+    }
+
+    [Test]
+    public async Task UserHasCorrectInformationAndPosts()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("obs1");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("obs2");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:495067e4-f785-ea11-aa77-501ac539d1ea"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "obs1" }).ClickAsync();
+        await Page.Locator("#Input_Text").ClickAsync();
+        await Page.Locator("#Input_Text").FillAsync("comment1");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.Locator("#Input_Text").ClickAsync();
+        await Page.Locator("#Input_Text").FillAsync("proposal1");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "My Observations" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "obs2" }).ClickAsync();
+        await Page.Locator("#Input_Text").ClickAsync();
+        await Page.Locator("#Input_Text").FillAsync("comment2");
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Id: ");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Name: Test User");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Username: testuser");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Email: test@example.com");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Your observations; 427, 428,");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Your comments; 429, 430, 431,");
+        await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Your proposals;");
+    }
 }
