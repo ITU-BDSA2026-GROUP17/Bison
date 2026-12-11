@@ -270,7 +270,7 @@ public class DTOTests
         cmt.Text.Should().Be(cmtDTO.Comment);
     }
 
-    // Comments
+    // SubPosts
     [Fact]
     public async Task SubpostDTOToPostAsyncSuccessfulTest()
     {

@@ -89,7 +89,6 @@ public class AboutMeTests
                         break;
                 }
             }
-
         }
         else
         {
