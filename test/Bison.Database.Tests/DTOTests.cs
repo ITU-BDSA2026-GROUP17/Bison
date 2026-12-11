@@ -11,7 +11,7 @@ public class DTOTests
         //Arrange
         using var dbOptions = new DbOptions();
         dbOptions.SeedDatabase();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         var userBase = (await UserServiceIntegrationTests.UserGenerator(dbOptions.BisonDbContext)).Generator.Sample(1)[0];
         var userId = userBase.Id;
@@ -33,7 +33,7 @@ public class DTOTests
     {
         //Arrange
         using var dbOptions = new DbOptions();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         var userDTO = new UserDTO("123", "test", "test@example.com");
 
@@ -51,7 +51,7 @@ public class DTOTests
         //Arrange
         using var dbOptions = new DbOptions();
         dbOptions.SeedDatabase();
-        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext));
+        var db = new UserService(new DatabaseRepository(dbOptions.BisonDbContext), null);
 
         var user = (await UserServiceIntegrationTests.UserGenerator(dbOptions.BisonDbContext)).Generator.Sample(1)[0];
 
@@ -270,7 +270,7 @@ public class DTOTests
         cmt.Text.Should().Be(cmtDTO.Comment);
     }
 
-    // Comments
+    // SubPosts
     [Fact]
     public async Task SubpostDTOToPostAsyncSuccessfulTest()
     {

@@ -14,6 +14,9 @@
     @if (User.Identity is not null && signInManager.IsSignedIn(User))
     {
         <div>
+            <a href="/me" style="margin-right:0.5rem">
+                About Me
+            </a>
             <a href="/obs/@(User.Identity.Name)">
                 My Observations
             </a>
@@ -37,7 +40,7 @@
                 Public Observations
             </a>
             |
-            <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">
+            <a style="margin-right:0.5rem" class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">
                 Register
             </a>
             <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">

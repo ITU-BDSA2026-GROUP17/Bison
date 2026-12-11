@@ -1,10 +1,14 @@
+using Bison.Database.Exceptions;
 using Bison.Models;
+
+using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Database.Services;
 
-public class UserService(IDatabaseRepository databaseRepository) : IUserService
+public class UserService(IDatabaseRepository databaseRepository, UserManager<User> userManager) : IUserService
 {
     private readonly IDatabaseRepository _repository = databaseRepository;
+    private readonly UserManager<User> _userManager = userManager;
 
     public async Task<UserDTO?> GetUserByIdAsync(string userId)
     {
@@ -26,6 +30,32 @@ public class UserService(IDatabaseRepository databaseRepository) : IUserService
 
         var user = await _repository.CreateUser(username, email, name);
         return IUserService.ToUserDTO(user);
+    }
+    public async Task<UserDataDTO> GetUserDataAsync(string userId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        var data = await _repository.GetUserData(userId) ?? throw new UserDoesNotExistException(userId);
+        var user = data.Item1;
+        var posts = data.Item2;
+        var logins = await _userManager.GetLoginsAsync(user);
+        return new UserDataDTO(
+            user.Id,
+            user.Name,
+            user.UserName,
+            logins.FirstOrDefault(l => l.LoginProvider == "GitHub")?.ProviderKey,
+            user.Email,
+            posts.Select(p => (
+                p.Id,
+                p.ObservationId,
+                p.Type switch
+                {
+                    PostType.Observation => "Observation",
+                    PostType.Comment => "Comment",
+                    PostType.Proposal => "Proposal",
+                    _ => "Unknown",
+                })
+            )
+        );
     }
 
     public async Task<User?> ToUserAsync(UserDTO userDTO)
