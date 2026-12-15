@@ -46,8 +46,9 @@ logger.LogTrace("Adding Identity");
 builder.Services.AddDefaultIdentity<Bison.Models.User>(options =>
         options.SignIn.RequireConfirmedAccount = true
     ).AddEntityFrameworkStores<BisonDbContext>();
-logger.LogTrace("Adding Repository");
+logger.LogTrace("Adding Repositories");
 builder.Services.AddScoped<IDatabaseRepository, DatabaseRepository>();
+builder.Services.AddScoped<IPictureRepository, PictureRepository>();
 logger.LogTrace("Adding Services");
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITaxonService, TaxonService>();
@@ -55,6 +56,7 @@ builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<IProposalService, ProposalService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
+builder.Services.AddScoped<IPictureService, PictureService>();
 
 builder.Services.AddAuthentication()
     .AddGitHub(o =>
