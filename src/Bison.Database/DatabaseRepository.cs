@@ -55,6 +55,23 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
     {
         return await _dbContext.Users.FirstOrDefaultAsync(u => u.UserName == username);
     }
+    public async Task<(User, IEnumerable<PostData>)?> GetUserData(string userId)
+    {
+        return await GetUserById(userId) is User user
+            ? (
+                user,
+                await _dbContext.Posts.Where(
+                    p => p.Author.Id == userId
+                ).Select(
+                    p => p is Observation
+                        ? new PostData(p.Id, p.Id, PostType.Observation)
+                        : p is Comment
+                            ? new PostData(p.Id, ((Comment)p).Observation.Id, PostType.Comment)
+                            : new PostData(p.Id, ((Proposal)p).Observation.Id, PostType.Proposal)
+                ).ToListAsync()
+            )
+            : null;
+    }
 
     public async Task<Post?> GetPost(int id)
     {

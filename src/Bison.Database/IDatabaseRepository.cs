@@ -17,6 +17,7 @@ public interface IDatabaseRepository
     public Task<User> CreateUser(string username, string email, string name);
     public Task<User?> GetUserById(string userId);
     public Task<User?> GetUserByUserName(string name);
+    public Task<(User, IEnumerable<PostData>)?> GetUserData(string userId);
 
     public Task<Post?> GetPost(int id);
 
@@ -36,3 +37,12 @@ public interface IDatabaseRepository
     public Task<Proposal> CreateProposal(string authorId, int observationId, string taxonId, string text);
     public Task EditProposal(int proposalId, string? newTaxonId = null, string? newText = null);
 }
+
+public enum PostType
+{
+    Observation,
+    Comment,
+    Proposal
+}
+
+public record PostData(int Id, int ObservationId, PostType Type);

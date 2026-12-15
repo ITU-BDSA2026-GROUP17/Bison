@@ -131,7 +131,6 @@ public class CommentServiceIntegrationTests
         var user = await repo.CreateUser("testName", "test@example.com", "test");
         var obs = await repo.CreateObservation(user.Id, taxon.DWC_TaxonId, "TestLocation", null);
         var db = new CommentService(repo);
-        var userDB = new UserService(repo);
         var obsDB = new ObservationService(repo);
         var postDB = new PostService(repo);
 
@@ -141,7 +140,7 @@ public class CommentServiceIntegrationTests
             cmtDTO.Id,
             "woah! new text: " + text.Item.Length
         );
-        var finalDTO = (await postDB.GetPostAsync(cmtDTO.Id)).Comment!;
+        var finalDTO = (await postDB.GetPostAsync(cmtDTO.Id)).Comment;
 
         //Assert
         cmtDTO.Should().NotBeNull();

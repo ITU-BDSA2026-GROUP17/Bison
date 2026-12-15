@@ -60,7 +60,7 @@ public partial class EditPostModel(
 
     public async Task<ActionResult> OnGet([FromRoute] int id)
     {
-        BisonLogger.LogRequestWithParams(_logger, "GET", "Observation", [id]);
+        BisonLogger.LogRequestWithParams(_logger, "GET", "EditPost", [id]);
         Post = (await _postService.GetPostAsync(id))!;
 
         if (Post is null || Post.Author.Username != User.Identity?.Name) return Redirect("/");
