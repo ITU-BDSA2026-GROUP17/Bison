@@ -131,9 +131,9 @@ public partial class UITests : PageTest
     [Test]
     public async Task AxeCheckPageIsClean(string page)
     {
-        await Page!.GotoAsync(page);
+        await Page.GotoAsync(page);
 
-        AxeResult axeResults = await Page!.RunAxe();
+        AxeResult axeResults = await Page.RunAxe();
         Assert.That(axeResults.Violations, Is.Null.Or.Empty);
     }
 

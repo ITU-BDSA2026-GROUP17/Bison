@@ -1,6 +1,5 @@
 using Bison.Database.Exceptions;
 using Bison.Database.Services;
-using Bison.Models;
 
 namespace Bison.Database.Tests;
 
