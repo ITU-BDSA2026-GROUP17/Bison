@@ -35,4 +35,5 @@ public interface IUserService
 }
 
 public record UserDTO(string Id, string Name, string? Username);
-public record UserDataDTO(string Id, string Name, string? Username, string? GitHubConnection, string? Email, IEnumerable<(int, int, string)> PostIds);
+public record PostDataDTO(int Id, int ObservationId, string Type);
+public record UserDataDTO(string Id, string Name, string? Username, string? GitHubConnection, string? Email, IEnumerable<PostDataDTO> PostIds);

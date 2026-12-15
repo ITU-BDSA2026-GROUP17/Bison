@@ -44,7 +44,7 @@ public class UserService(IDatabaseRepository databaseRepository, UserManager<Use
             user.UserName,
             logins.FirstOrDefault(l => l.LoginProvider == "GitHub")?.ProviderKey,
             user.Email,
-            posts.Select(p => (
+            posts.Select(p => new PostDataDTO(
                 p.Id,
                 p.ObservationId,
                 p.Type switch

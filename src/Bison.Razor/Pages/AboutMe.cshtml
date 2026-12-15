@@ -24,19 +24,19 @@
             <p>
                 Your observations;
                 @foreach (var id in Model.ObservationIds) {
-                    <a style="color:black;" href="/ob/@id.Item2">@id.Item1</a>@:,
+                    <a style="color:black;" href="/ob/@id.ObservationId">@id.Id</a>@:,
                 }
             </p>
             <p>
                 Your comments;
                 @foreach (var id in Model.CommentIds) {
-                    <a style="color:black;" href="/ob/@id.Item2">@id.Item1</a>@:,
+                    <a style="color:black;" href="/ob/@id.ObservationId">@id.Id</a>@:,
                 }
             </p>
             <p>
                 Your proposals;
                 @foreach (var id in Model.ProposalIds) {
-                    <a style="color:black;" href="/ob/@id.Item2">@id.Item1</a>@:,
+                    <a style="color:black;" href="/ob/@id.ObservationId">@id.Id</a>@:,
                 }
             </p>
         </div>

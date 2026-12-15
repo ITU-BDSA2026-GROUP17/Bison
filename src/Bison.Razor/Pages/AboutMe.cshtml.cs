@@ -22,9 +22,9 @@ public partial class AboutMeModel(
     private readonly ILogger<ObservationModel> _logger = logger;
 
     public List<(string, string?)> Values = [];
-    public List<(int, int)> ObservationIds = [];
-    public List<(int, int)> CommentIds = [];
-    public List<(int, int)> ProposalIds = [];
+    public List<PostDataDTO> ObservationIds = [];
+    public List<PostDataDTO> CommentIds = [];
+    public List<PostDataDTO> ProposalIds = [];
 
     public async Task<ActionResult> OnGet()
     {
@@ -38,9 +38,9 @@ public partial class AboutMeModel(
 
         var userData = await _userService.GetUserDataAsync(user.Id);
 
-        ObservationIds = [.. userData.PostIds.Where(p => p.Item3 == "Observation").Select(p => (p.Item1, p.Item2))];
-        CommentIds = [.. userData.PostIds.Where(p => p.Item3 == "Comment").Select(p => (p.Item1, p.Item2))];
-        ProposalIds = [.. userData.PostIds.Where(p => p.Item3 == "Proposal").Select(p => (p.Item1, p.Item2))];
+        ObservationIds = [.. userData.PostIds.Where(p => p.Type == "Observation")];
+        CommentIds = [.. userData.PostIds.Where(p => p.Type == "Comment")];
+        ProposalIds = [.. userData.PostIds.Where(p => p.Type == "Proposal")];
 
         Values.Add(("Id", userData.Id));
         Values.Add(("Name", userData.Name));
