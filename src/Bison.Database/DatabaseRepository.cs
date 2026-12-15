@@ -1,14 +1,20 @@
 using Bison.Database.Exceptions;
 using Bison.Models;
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 
 namespace Bison.Database;
 
-public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
+public class DatabaseRepository(
+    BisonDbContext dbContext,
+    IPictureRepository? pictureRepository = null,
+    ILookupNormalizer? lookupNormalizer = null
+) : IDatabaseRepository
 {
     private readonly BisonDbContext _dbContext = dbContext;
+    private readonly IPictureRepository? _pictureRepository = pictureRepository;
+    private readonly ILookupNormalizer? _lookupNormalizer = lookupNormalizer;
 
     public async Task<List<Taxon>> GetTaxons(int? limit = null, int? skip = null)
     {
@@ -71,6 +77,83 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
                 ).ToListAsync()
             )
             : null;
+    }
+    public async Task<bool> DeleteUserData(string userId, bool keepPosts)
+    {
+        var user = await GetUserById(userId);
+        if (user is null) return false;
+
+        try
+        {
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+            await _dbContext.UserLogins
+                .Where(l => l.UserId == userId)
+                .ExecuteDeleteAsync();
+            await _dbContext.UserClaims
+                .Where(u => u.UserId == userId)
+                .ExecuteDeleteAsync();
+            var normalizedUsername = _lookupNormalizer!.NormalizeName("[DELETED]");
+            var nomalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id);
+            await _dbContext.Users
+                .Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(u => u.Name, (_) => "[DELETED]")
+                        .SetProperty(u => u.UserName, (u) => u.Id)
+                        .SetProperty(u => u.NormalizedUserName, normalizedUsername)
+                        .SetProperty(u => u.Email, (u) => u.Id + "-deleted@example.com")
+                        .SetProperty(u => u.NormalizedEmail, nomalizedEmail)
+                        .SetProperty(u => u.EmailConfirmed, false)
+                        .SetProperty(u => u.LockoutEnabled, true)
+                );
+
+            if (!keepPosts)
+            {
+                var topTaxon = await _dbContext.Taxons.Where(t => t.Parent == null)
+                    .OrderBy(t => t.DWC_TaxonId)
+                    .Take(1)
+                    .SingleAsync();
+
+                foreach (var post in await _dbContext.Posts
+                    .Where(p => p.Author.Id == userId)
+                    .ToListAsync()
+                )
+                {
+                    post.Text = "[DELETED]";
+                    if (post is Observation obs)
+                    {
+                        obs.Taxon = topTaxon;
+                        obs.License = null;
+
+                        if (obs.PicturePath is string path)
+                        {
+                            if (_pictureRepository is not null)
+                            {
+                                _pictureRepository.DeletePhoto(path);
+                                obs.PicturePath = null;
+                            }
+                            else Console.WriteLine("[WARNING] Please note that DatabaseRepository does not have IPictureRepository, so pictures cannot be deleted!!");
+                        }
+                    }
+                    else if (post is Proposal ppl)
+                    {
+                        ppl.Taxon = topTaxon;
+                    }
+                }
+            }
+
+            await _dbContext.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+            Console.WriteLine(e.StackTrace);
+            return false;
+        }
     }
 
     public async Task<Post?> GetPost(int id)

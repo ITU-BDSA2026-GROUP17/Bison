@@ -18,6 +18,7 @@ public interface IDatabaseRepository
     public Task<User?> GetUserById(string userId);
     public Task<User?> GetUserByUserName(string name);
     public Task<(User, IEnumerable<PostData>)?> GetUserData(string userId);
+    public Task<bool> DeleteUserData(string userId, bool keepPosts);
 
     public Task<Post?> GetPost(int id);
 

@@ -57,6 +57,10 @@ public class UserService(IDatabaseRepository databaseRepository, UserManager<Use
             )
         );
     }
+    public async Task<bool> DeleteUserDataAsync(string userId, bool keepPosts)
+    {
+        return await _repository.DeleteUserData(userId, keepPosts);
+    }
 
     public async Task<User?> ToUserAsync(UserDTO userDTO)
     {
