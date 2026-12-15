@@ -10,6 +10,21 @@
 
 <div>
     <h2>About Me</h2>
+    @if (Model.WantsToDelete) {
+        <div class="observationbox">
+            @using (Html.BeginForm(FormMethod.Post, new { enctype = "multipart/form-data" }))
+            {
+                <div class="form-floating mb-3">
+                    @Html.LabelFor(model => model.Input.KeepPostChoices)
+                    @Html.DropDownListFor(model => model.Input.KeepPostChoices, Html.GetEnumSelectList<KeepPostChoices>())
+                    @Html.ValidationMessageFor(model => model.Input.KeepPostChoices)
+                </div>
+                <div>
+                    <button id="delete-my-data-submit" type="submit">Confirm</button>
+                </div>
+            }
+        </div>
+    }
     <div>
         <div>
             @foreach (var tuple in Model.Values) {
@@ -39,6 +54,9 @@
                     <a style="color:black;" href="/ob/@id.ObservationId">@id.Id</a>@:,
                 }
             </p>
+        </div>
+        <div>
+            <a href="/me?delete=yes">Delete My Data!!</a>
         </div>
     </div>
 </div>
