@@ -16,14 +16,15 @@ public class BisonDbContext(DbContextOptions<BisonDbContext> options) : Identity
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Taxon>()
-            .HasIndex(c => c.DWC_TaxonId)
+            .HasIndex(t => t.DWC_TaxonId)
             .IsUnique();
 
         modelBuilder.Entity<Observation>();
         modelBuilder.Entity<Comment>();
         modelBuilder.Entity<Proposal>();
         modelBuilder.Entity<Post>()
-            .Navigation(pro => pro.Author)
+            .Navigation(p => p.Author)
+            .IsRequired()
             .AutoInclude();
     }
 
