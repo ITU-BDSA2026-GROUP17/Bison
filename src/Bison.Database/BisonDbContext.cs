@@ -15,6 +15,7 @@ public class BisonDbContext(DbContextOptions<BisonDbContext> options) : Identity
     {
         base.OnModelCreating(modelBuilder);
 
+#pragma warning disable IDE0058
         modelBuilder.Entity<Taxon>()
             .HasIndex(t => t.DWC_TaxonId)
             .IsUnique();
@@ -26,6 +27,7 @@ public class BisonDbContext(DbContextOptions<BisonDbContext> options) : Identity
             .Navigation(p => p.Author)
             .IsRequired()
             .AutoInclude();
+#pragma warning restore IDE0058
     }
 
     public async Task<int> SaveChangesAsync()
@@ -54,8 +56,9 @@ internal class BisonContextFactory : IDesignTimeDbContextFactory<BisonDbContext>
 {
     public BisonDbContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<BisonDbContext>();
-        optionsBuilder.UseSqlite($"Data Source=:memory:");
+        var optionsBuilder =
+            new DbContextOptionsBuilder<BisonDbContext>()
+            .UseSqlite($"Data Source=:memory:");
 
         return new BisonDbContext(optionsBuilder.Options);
     }

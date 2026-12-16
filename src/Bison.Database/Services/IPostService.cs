@@ -1,7 +1,5 @@
 namespace Bison.Database.Services;
 
-using System.Net.Mail;
-
 using Bison.Models;
 
 public interface IPostService

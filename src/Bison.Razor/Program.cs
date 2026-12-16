@@ -7,10 +7,10 @@ using Microsoft.Extensions.FileProviders;
 var builder = WebApplication.CreateBuilder(args);
 
 using var tempLoggerFactory = LoggerFactory.Create(logging =>
-    {
-        logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
-        logging.AddConsole();
-    });
+    logging
+    .AddConfiguration(builder.Configuration.GetSection("Logging"))
+    .AddConsole()
+);
 var logger = tempLoggerFactory.CreateLogger<Program>();
 
 // Add services to the container.
@@ -30,16 +30,16 @@ builder.Services.AddDbContext<BisonDbContext>((options) =>
         {
             if (Path.GetDirectoryName(dbPath) is string dirPath)
             {
-                Directory.CreateDirectory(dirPath);
+                _ = Directory.CreateDirectory(dirPath);
                 // ensures the directory of the file exists SQLite will fail with error 14
             }
-            options.UseSqlite($"Data Source={dbPath}");
+            _ = options.UseSqlite($"Data Source={dbPath}");
         }
         else
         {
             var tempPath = Path.Join(Path.GetTempPath(), "bison.db");
             logger.LogWarning("Using temporary database at {tempPath}", tempPath);
-            options.UseSqlite($"Data Source={tempPath}");
+            _ = options.UseSqlite($"Data Source={tempPath}");
         }
     });
 logger.LogTrace("Adding Identity");
@@ -84,9 +84,9 @@ using (var scope = app.Services.CreateScope())
 if (!app.Environment.IsDevelopment())
 {
     logger.LogInformation("Production Environment Detected");
-    app.UseExceptionHandler("/Error");
+    _ = app.UseExceptionHandler("/Error")
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
+        .UseHsts();
 }
 
 logger.LogTrace("Setting up HTTPS and static files");

@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Configuration;
-
 namespace Bison.Database.Services;
 
 public class PictureService(IPictureRepository repository) : IPictureService

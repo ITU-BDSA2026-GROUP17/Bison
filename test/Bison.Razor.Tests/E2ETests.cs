@@ -16,19 +16,18 @@ public partial class EndToEndTests : PageTest
         await _serverProcess.StopServer();
     }
 
-    public override BrowserNewContextOptions ContextOptions()
+#pragma warning disable NUnit1028
+    public override BrowserNewContextOptions ContextOptions() => new()
     {
-        return new BrowserNewContextOptions()
+        ColorScheme = ColorScheme.Light,
+        ViewportSize = new()
         {
-            ColorScheme = ColorScheme.Light,
-            ViewportSize = new()
-            {
-                Width = 1920,
-                Height = 1080
-            },
-            BaseURL = ServerProcess.BASE_URL,
-        };
-    }
+            Width = 1920,
+            Height = 1080
+        },
+        BaseURL = ServerProcess.BASE_URL,
+    };
+#pragma warning restore NUnit1028
 
     [TestCase("Test User", "testuser", "This is a fun test")]
     [TestCase("Goated_Person", "my_user_name_is_goated", "my_observation_is_about_a_birb")]

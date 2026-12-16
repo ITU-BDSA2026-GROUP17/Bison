@@ -16,7 +16,7 @@ public class PictureRepository(IOptions<PictureRepositorySettings> options) : IP
             .ToLowerInvariant()
             .Replace(".", string.Empty);
         var guid = Guid.NewGuid();
-        Directory.CreateDirectory(_pictureBasePath);
+        _ = Directory.CreateDirectory(_pictureBasePath);
         var path = Path.Combine(_pictureBasePath, $"{guid}.{ext}");
 
         await using var stream = File.Create(path);

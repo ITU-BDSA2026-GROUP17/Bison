@@ -50,7 +50,7 @@ public class DatabaseRepository(
     public async Task<User> CreateUser(string username, string email, string name)
     {
         var res = _dbContext.Users.Add(new User(username, email, name));
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
         return res.Entity;
     }
     public async Task<User?> GetUserById(string userId)
@@ -87,15 +87,15 @@ public class DatabaseRepository(
         {
             await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
-            await _dbContext.UserLogins
+            _ = await _dbContext.UserLogins
                 .Where(l => l.UserId == userId)
                 .ExecuteDeleteAsync();
-            await _dbContext.UserClaims
+            _ = await _dbContext.UserClaims
                 .Where(u => u.UserId == userId)
                 .ExecuteDeleteAsync();
             var normalizedUsername = _lookupNormalizer!.NormalizeName("[DELETED]");
             var nomalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id);
-            await _dbContext.Users
+            _ = await _dbContext.Users
                 .Where(u => u.Id == userId)
                 .ExecuteUpdateAsync(
                     setters => setters
@@ -130,7 +130,7 @@ public class DatabaseRepository(
                         {
                             if (_pictureRepository is not null)
                             {
-                                _pictureRepository.DeletePhoto(path);
+                                _ = _pictureRepository.DeletePhoto(path);
                                 obs.PicturePath = null;
                             }
                             else Console.WriteLine("[WARNING] Please note that DatabaseRepository does not have IPictureRepository, so pictures cannot be deleted!!");
@@ -143,7 +143,7 @@ public class DatabaseRepository(
                 }
             }
 
-            await _dbContext.SaveChangesAsync();
+            _ = await _dbContext.SaveChangesAsync();
 
             await transaction.CommitAsync();
             return true;
@@ -193,7 +193,7 @@ public class DatabaseRepository(
         {
             obs.PicturePath = newPicturePath.Length == 0 ? null : newPicturePath;
         }
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
     }
     public async Task<List<Observation>> GetObservations(int? limit = null, int? skip = null)
     {
@@ -244,7 +244,7 @@ public class DatabaseRepository(
             PicturePath = picturePath,
             License = license
         });
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
         return (Observation)res.Entity;
     }
 
@@ -303,7 +303,7 @@ public class DatabaseRepository(
             Observation = observation,
             Text = comment
         });
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
         return (Comment)res.Entity;
     }
     public async Task EditComment(int commentId, string? newText = null)
@@ -315,7 +315,7 @@ public class DatabaseRepository(
         {
             com.Text = newText;
         }
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
     }
 
     public async Task<List<Proposal>> GetProposalsForObservation(int observationId, int? limit = null, int? skip = null)
@@ -355,7 +355,7 @@ public class DatabaseRepository(
             Taxon = taxon,
             Text = text,
         });
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
         return (Proposal)res.Entity;
     }
     public async Task EditProposal(int proposalId, string? newTaxonId = null, string? newText = null)
@@ -375,6 +375,6 @@ public class DatabaseRepository(
         {
             ppl.Text = newText;
         }
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
     }
 }

@@ -24,7 +24,7 @@ public class CreateSubpostInputModel
 
     [DataType(DataType.Text)]
     [Display(Name = "Taxonomy")]
-    public string? TaxonId { get; set; } = default!;
+    public string? TaxonId { get; set; } = default;
 }
 
 public partial class ObservationModel(
