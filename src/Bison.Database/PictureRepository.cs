@@ -1,10 +1,14 @@
-using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace Bison.Database;
 
-public class PictureRepository(IConfiguration options) : IPictureRepository
+public class PictureRepositorySettings()
 {
-    private readonly string _pictureBasePath = options["PictureBasePath"]!;
+    public required string PictureBasePath { get; set; }
+}
+public class PictureRepository(IOptions<PictureRepositorySettings> options) : IPictureRepository
+{
+    private readonly string _pictureBasePath = options.Value.PictureBasePath;
 
     public async Task<string?> SavePhotoAsync(string fileName, Stream photoStream)
     {
