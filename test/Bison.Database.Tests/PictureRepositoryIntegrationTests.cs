@@ -34,7 +34,7 @@ public class PictureRepositoryIntegrationTests
         }
     }
 
-    [Property]
+    [Fact]
     public async Task CanSavePhotoTest()
     {
         // Arrange
@@ -63,5 +63,38 @@ public class PictureRepositoryIntegrationTests
         File.Exists(Path.Combine(baseTempPath, path)).Should().BeTrue();
         CompareByBytes(Path.Combine(rootDir, "pictures/heron.jpg"), Path.Combine(baseTempPath, path)).Should().BeTrue();
 
+        Directory.Delete(baseTempPath, true);
+    }
+
+    [Fact]
+    public async Task CanDeleteSavedPhotoTest()
+    {
+        // Arrange
+        var rootDir = Environment.CurrentDirectory;
+        while (!File.Exists(Path.Combine(rootDir, "Bison.sln")))
+        {
+            rootDir = Path.GetDirectoryName(rootDir);
+        }
+
+        var folderGUID = Guid.NewGuid();
+        var baseTempPath = Path.Combine(Path.GetTempPath(), folderGUID.ToString());
+        using var file = new FileStream(Path.Combine(rootDir, "pictures/heron.jpg"), FileMode.Open, FileAccess.Read);
+        var settings = new PictureRepositorySettings
+        {
+            PictureBasePath = baseTempPath,
+        };
+        var options = Options.Create(settings);
+        var repo = new PictureRepository(options);
+        var path = await repo.SavePhotoAsync("heron.jpg", file);
+        // Just to make sure it was arranged properly
+        File.Exists(Path.Combine(baseTempPath, path)).Should().BeTrue();
+
+        // Act
+        repo.DeletePhoto(path);
+
+        // Assert
+        File.Exists(Path.Combine(baseTempPath, path)).Should().BeFalse();
+
+        Directory.Delete(baseTempPath, true);
     }
 }

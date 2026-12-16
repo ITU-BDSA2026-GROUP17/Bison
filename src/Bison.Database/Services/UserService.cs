@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Database.Services;
 
-public class UserService(IDatabaseRepository databaseRepository, UserManager<User> userManager) : IUserService
+public class UserService(IDatabaseRepository databaseRepository, UserManager<User>? userManager) : IUserService
 {
     private readonly IDatabaseRepository _repository = databaseRepository;
-    private readonly UserManager<User> _userManager = userManager;
+    private readonly UserManager<User>? _userManager = userManager;
 
     public async Task<UserDTO?> GetUserByIdAsync(string userId)
     {
@@ -37,12 +37,12 @@ public class UserService(IDatabaseRepository databaseRepository, UserManager<Use
         var data = await _repository.GetUserData(userId) ?? throw new UserDoesNotExistException(userId);
         var user = data.Item1;
         var posts = data.Item2;
-        var logins = await _userManager.GetLoginsAsync(user);
+        var logins = _userManager is not null ? await _userManager.GetLoginsAsync(user) : null;
         return new UserDataDTO(
             user.Id,
             user.Name,
             user.UserName,
-            logins.FirstOrDefault(l => l.LoginProvider == "GitHub")?.ProviderKey,
+            logins?.FirstOrDefault(l => l.LoginProvider == "GitHub")?.ProviderKey,
             user.Email,
             posts.Select(p => new PostDataDTO(
                 p.Id,
