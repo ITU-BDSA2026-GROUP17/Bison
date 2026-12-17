@@ -241,4 +241,54 @@ public partial class UITests : PageTest
         await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Your comments; 429, 430, 431,");
         await Expect(Page.GetByRole(AriaRole.Main)).ToContainTextAsync("Your proposals;");
     }
+
+    [Test]
+    public async Task ForgetMeButtonExists()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Expect(Page.Locator("div").Filter(new() { HasText = "Forget me!" }).Nth(4)).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ForgetMeButtonPopUpAppears()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Forget me!" }).ClickAsync();
+        await Expect(Page.GetByLabel("Can we keep your posts?")).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ForgetMeKeepPosts()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("Any post");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(new[] { "MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea" });
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Forget me!" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Confirm" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "[DELETED] Any post — (Å" })).ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ForgetMeDontKeepPosts()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("Any post");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(new[] { "MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea" });
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Forget me!" }).ClickAsync();
+        await Page.GetByLabel("Can we keep your posts?").SelectOptionAsync(new[] { "1" });
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Confirm" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "[DELETED] [DELETED] — (Å" })).ToBeVisibleAsync();
+    }
 }
