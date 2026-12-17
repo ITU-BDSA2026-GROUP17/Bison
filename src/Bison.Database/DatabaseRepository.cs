@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Bison.Database.Exceptions;
 using Bison.Models;
 
@@ -87,26 +88,22 @@ public class DatabaseRepository(
         {
             await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
-            _ = await _dbContext.UserLogins
+            _dbContext.UserLogins.RemoveRange(await _dbContext.UserLogins
                 .Where(l => l.UserId == userId)
-                .ExecuteDeleteAsync();
-            _ = await _dbContext.UserClaims
+                .ToListAsync()
+            );
+            _dbContext.UserClaims.RemoveRange(await _dbContext.UserClaims
                 .Where(u => u.UserId == userId)
-                .ExecuteDeleteAsync();
-            var normalizedUsername = _lookupNormalizer!.NormalizeName("[DELETED]");
-            var nomalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id);
-            _ = await _dbContext.Users
-                .Where(u => u.Id == userId)
-                .ExecuteUpdateAsync(
-                    setters => setters
-                        .SetProperty(u => u.Name, (_) => "[DELETED]")
-                        .SetProperty(u => u.UserName, (u) => u.Id)
-                        .SetProperty(u => u.NormalizedUserName, normalizedUsername)
-                        .SetProperty(u => u.Email, (u) => u.Id + "-deleted@example.com")
-                        .SetProperty(u => u.NormalizedEmail, nomalizedEmail)
-                        .SetProperty(u => u.EmailConfirmed, false)
-                        .SetProperty(u => u.LockoutEnabled, true)
-                );
+                .ToListAsync()
+            );
+
+            user.Name = "[DELETED]";
+            user.UserName = user.Id;
+            user.NormalizedUserName = _lookupNormalizer!.NormalizeName("[DELETED]");
+            user.Email = user.Id + "-deleted@example.com";
+            user.NormalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id);
+            user.EmailConfirmed = false;
+            user.LockoutEnabled = true;
 
             if (!keepPosts)
             {
