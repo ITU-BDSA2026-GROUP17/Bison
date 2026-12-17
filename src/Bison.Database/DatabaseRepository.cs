@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Bison.Database.Exceptions;
 using Bison.Models;
 
