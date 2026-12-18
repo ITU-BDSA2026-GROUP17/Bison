@@ -39,7 +39,7 @@ public class DatabaseRepository(
     public async Task<Taxon?> GetTaxonByVernacularName(string vernacularName)
     {
         return await _dbContext.Taxons
-            .Where(t => t.VernacularName == vernacularName)
+            .Where(t => t.VernacularName != null && t.VernacularName == vernacularName)
             .FirstOrDefaultAsync();
     }
     public async Task<Taxon?> GetTaxonByNumericId(int taxonId)
