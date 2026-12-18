@@ -2,12 +2,14 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Bison.Razor.Validators;
 
-// inspirated by https://stackoverflow.com/a/37638328
-// 
-// this validator will ensure any uploaded file is not bigger than
-// given max file size
-// it is an attribute, so we can use it in input models
+/// <summary>
+/// Inspired by https://stackoverflow.com/a/37638328.
+/// <br/> It is an attribute, so it can be used in input models.
+/// </summary>
+/// <param name="maxFileSize">Max size of a file.</param>
 
+// This validator will ensure any uploaded file is not bigger than
+// given max file size.
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property, AllowMultiple = false, Inherited = true)]
 public class FileSizeAttribute(long maxFileSize) : ValidationAttribute
 {
