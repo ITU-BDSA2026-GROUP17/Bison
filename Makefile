@@ -1,5 +1,6 @@
 .PHONY: all build clean zip ci dafny run coverage-report
 
+NET_VERSION := net8.0
 BUILD_PROJECT := Bison.Razor
 BASE_PATH := src/$(BUILD_PROJECT)/
 OS := linux win osx
@@ -8,6 +9,8 @@ PLATFORMS := $(foreach os,$(OS),$(foreach arch,$(ARCH),$(os)-$(arch)))
 
 get_ext = $(if $(filter win-%,$(1)),.exe)
 
+TARGETS := $(foreach platform,$(PLATFORMS),$(BASE_PATH)bin/Release/$(NET_VERSION)/$(platform)/publish/$(BUILD_PROJECT)$(call get_ext,$(platform)))
+
 ifdef BISON_VERSION
 version := $(BISON_VERSION:v%=%)
 else
@@ -15,15 +18,15 @@ version := 0.0.0
 endif
 
 run:
-	BISONDBPATH="$$(pwd)/bison.db" PictureBasePath="$$(pwd)/pictures/" dotnet run --project ${BASE_PATH}${BUILD_PROJECT}.csproj --launch-profile https
+	BISONDBPATH="$$(pwd)/bison.db" dotnet run --project ${BASE_PATH}${BUILD_PROJECT}.csproj --launch-profile https
 
 all: build
 
-${BASE_PATH}bin/Release/*/%/publish/$(BUILD_PROJECT): ${BASE_PATH}Program.cs ${BASE_PATH}${BUILD_PROJECT}.csproj
+${BASE_PATH}bin/Release/${NET_VERSION}/%/publish/$(BUILD_PROJECT): ${BASE_PATH}Program.cs ${BASE_PATH}${BUILD_PROJECT}.csproj
 	@echo "Publishing for $*..."
 	dotnet publish ${BASE_PATH} -c Release -r $* -p:FileVersion=${version}
 
-${BASE_PATH}bin/Release/*/win-%/publish/$(BUILD_PROJECT).exe: ${BASE_PATH}Program.cs ${BASE_PATH}${BUILD_PROJECT}.csproj
+${BASE_PATH}bin/Release/${NET_VERSION}/win-%/publish/$(BUILD_PROJECT).exe: ${BASE_PATH}Program.cs ${BASE_PATH}${BUILD_PROJECT}.csproj
 	@echo "Publishing for win-$*..."
 	dotnet publish ${BASE_PATH} -c Release -r win-$* -p:FileVersion=${version}
 
@@ -34,14 +37,15 @@ coverage-report: $(wildcard test/**/coverage.cobertura.xml)
 	@dotnet tool restore
 	dotnet reportgenerator -reports:"test/**/coverage.cobertura.xml" -targetdir:"coverage-report" -reporttypes:Html
 
-build: $(foreach platform,$(PLATFORMS),${BASE_PATH}bin/Release/*/$(platform)/publish/$(BUILD_PROJECT)$(call get_ext,$(platform)))
+build: $(TARGETS)
+	@echo $(TARGETS)
 
 zip:
 	rm -rf dist/*.zip
 	@mkdir -p dist
 	$(foreach platform,$(PLATFORMS),\
 		(ext="$(call get_ext,$(platform))"; CURRENT="$$(pwd)"; \
-		cd ${BASE_PATH}bin/Release/*/$(platform)/publish && zip -r -9 -J $$CURRENT/dist/bison-$(platform).zip ./*); \
+		cd ${BASE_PATH}bin/Release/$(NET_VERSION)/$(platform)/publish && zip -r -9 -J $$CURRENT/dist/bison-$(platform).zip ./*); \
 	)
 
 ci: build zip

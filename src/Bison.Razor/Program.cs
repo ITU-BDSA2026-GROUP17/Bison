@@ -3,19 +3,44 @@ using Bison.Database.Services;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
 using var tempLoggerFactory = LoggerFactory.Create(logging =>
-    {
-        logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
-        logging.AddConsole();
-    });
+    logging
+    .AddConfiguration(builder.Configuration.GetSection("Logging"))
+    .AddConsole()
+);
 var logger = tempLoggerFactory.CreateLogger<Program>();
 
 // Add services to the container.
 logger.LogTrace("Adding Razor Pages");
 builder.Services.AddRazorPages();
+
+logger.LogTrace("Adding options");
+builder.Services
+    .AddOptions<PictureRepositorySettings>()
+    .Bind(builder.Configuration.GetSection(PictureRepositorySettings.ConfigurationSectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.PostConfigure<PictureRepositorySettings>(options =>
+    {
+        // if we are in dev, and basepath is has the special variable "%ROOT%" in it
+        // replace said variable with the directory that contains the solution file
+        if (
+            builder.Environment.IsDevelopment() &&
+            options.BasePath.Contains("%ROOT%")
+        )
+        {
+            var root = Environment.CurrentDirectory;
+            while (!File.Exists(Path.Combine(root, "Bison.sln")))
+            {
+                root = Path.GetDirectoryName(root)!;
+            }
+            options.BasePath = options.BasePath.Replace("%ROOT%", root);
+        }
+    });
 
 logger.LogTrace("Adding DbContext");
 builder.Services.AddDbContext<BisonDbContext>((options) =>
@@ -30,24 +55,25 @@ builder.Services.AddDbContext<BisonDbContext>((options) =>
         {
             if (Path.GetDirectoryName(dbPath) is string dirPath)
             {
-                Directory.CreateDirectory(dirPath);
+                _ = Directory.CreateDirectory(dirPath);
                 // ensures the directory of the file exists SQLite will fail with error 14
             }
-            options.UseSqlite($"Data Source={dbPath}");
+            _ = options.UseSqlite($"Data Source={dbPath}");
         }
         else
         {
             var tempPath = Path.Join(Path.GetTempPath(), "bison.db");
             logger.LogWarning("Using temporary database at {tempPath}", tempPath);
-            options.UseSqlite($"Data Source={tempPath}");
+            _ = options.UseSqlite($"Data Source={tempPath}");
         }
     });
 logger.LogTrace("Adding Identity");
 builder.Services.AddDefaultIdentity<Bison.Models.User>(options =>
         options.SignIn.RequireConfirmedAccount = true
     ).AddEntityFrameworkStores<BisonDbContext>();
-logger.LogTrace("Adding Repository");
+logger.LogTrace("Adding Repositories");
 builder.Services.AddScoped<IDatabaseRepository, DatabaseRepository>();
+builder.Services.AddScoped<IPictureRepository, PictureRepository>();
 logger.LogTrace("Adding Services");
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<ITaxonService, TaxonService>();
@@ -55,6 +81,7 @@ builder.Services.AddScoped<IPostService, PostService>();
 builder.Services.AddScoped<IObservationService, ObservationService>();
 builder.Services.AddScoped<IProposalService, ProposalService>();
 builder.Services.AddScoped<ICommentService, CommentService>();
+builder.Services.AddScoped<IPictureService, PictureService>();
 
 builder.Services.AddAuthentication()
     .AddGitHub(o =>
@@ -70,7 +97,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     logger.LogTrace("Getting DbContext to migrate and seed");
-    using var context = scope.ServiceProvider.GetService<BisonDbContext>()!;
+    using var context = scope.ServiceProvider.GetRequiredService<BisonDbContext>();
 
     logger.LogTrace("Will migrate any remaining migrations");
     context.Database.Migrate();
@@ -82,23 +109,28 @@ using (var scope = app.Services.CreateScope())
 if (!app.Environment.IsDevelopment())
 {
     logger.LogInformation("Production Environment Detected");
-    app.UseExceptionHandler("/Error");
+    _ = app.UseExceptionHandler("/Error")
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
+        .UseHsts();
 }
 
 logger.LogTrace("Setting up HTTPS and static files");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
-// ensure PictureBasePath folder exists
-Directory.CreateDirectory(builder.Configuration["PictureBasePath"]!);
-
-app.UseStaticFiles(new StaticFileOptions
+using (var scope = app.Services.CreateScope())
 {
-    FileProvider = new PhysicalFileProvider(builder.Configuration["PictureBasePath"]!),
-    RequestPath = "/pictures"
-});
+    var settings = scope.ServiceProvider.GetRequiredService<IOptions<PictureRepositorySettings>>();
+
+    // ensure PictureBasePath folder exists
+    _ = Directory.CreateDirectory(settings.Value.BasePath);
+
+    _ = app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(settings.Value.BasePath),
+        RequestPath = "/pictures"
+    });
+}
 
 logger.LogTrace("Setting up HTTP routing");
 app.UseRouting();

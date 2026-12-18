@@ -500,7 +500,8 @@ devenv.local.yaml
 # our files
 dist/
 pictures/
-Bison.db
+bison.db*
+Bison.db*
 
 # coverage report files
 coverage-report/

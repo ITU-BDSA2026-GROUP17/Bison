@@ -41,28 +41,27 @@ public class CreateObservationInputModel
 
     [DataType(DataType.Text)]
     [Display(Name = "License")]
-    public License? License { get; set; } = default!;
+    public License? License { get; set; } = default;
 }
 
 public partial class PublicModel(
     IObservationService service,
     ITaxonService taxonService,
+    IPictureService pictureService,
     ILogger<PublicModel> logger,
     UserManager<User> userService,
-    SignInManager<User> signInManager,
-    IConfiguration options
+    SignInManager<User> signInManager
 ) : PageModel
 {
     internal static readonly int PAGE_SIZE = 32;
 
     private readonly IObservationService _service = service;
     private readonly ITaxonService _taxonService = taxonService;
+    private readonly IPictureService _pictureService = pictureService;
     private readonly ILogger<PublicModel> _logger = logger;
 
     private readonly UserManager<User> _userManager = userService;
     private readonly SignInManager<User> _signInManager = signInManager;
-
-    private readonly string _pictureBasePath = options.GetValue<string>("PictureBasePath")!;
 
     public string? BackwardUrl;
     public string? ForwardUrl;
@@ -154,17 +153,7 @@ public partial class PublicModel(
         {
             if (Input.Photo is { Length: > 0 })
             {
-                var ext = Path.GetExtension(Input.Photo.FileName)
-                    .ToLowerInvariant()
-                    .Replace(".", string.Empty);
-                var guid = Guid.NewGuid();
-
-                Directory.CreateDirectory(_pictureBasePath);
-                var path = Path.Combine(_pictureBasePath, $"{guid}.{ext}");
-
-                await using var stream = System.IO.File.Create(path);
-                await Input.Photo.CopyToAsync(stream);
-                picturePath = $"{guid}.{ext}";
+                picturePath = await _pictureService.SavePhotoAsync(Input.Photo.FileName, Input.Photo.OpenReadStream());
             }
         }
         catch (Exception e)
@@ -172,7 +161,7 @@ public partial class PublicModel(
             Console.WriteLine(e);
         }
 
-        Bison.Models.License? license = null;
+        License? license = null;
 
         if (picturePath != null)
         {
@@ -184,7 +173,7 @@ public partial class PublicModel(
             else
             {
                 license = Input.License;
-                Console.WriteLine("Picture allowed and license ", license.ToNameString(), " was selected");
+                Console.WriteLine($"Picture allowed and license {license.ToNameString()} was selected");
                 LogSelectLicense(_logger, license.ToNameString() ?? "N/A");
             }
         }

@@ -11,6 +11,7 @@ public interface IUserService
     public Task<UserDTO> CreateUserAsync(string username, string email, string name);
 
     public Task<UserDataDTO> GetUserDataAsync(string userId);
+    public Task<bool> DeleteUserDataAsync(string userId, bool keepPosts);
 
     public static bool IsValidEmail(string? email)
     {

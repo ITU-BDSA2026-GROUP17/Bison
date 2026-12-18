@@ -1,4 +1,7 @@
+using Bison.Database.Exceptions;
 using Bison.Database.Services;
+
+using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Database.Tests;
 
@@ -436,6 +439,161 @@ public class DTOTests
         catch (ArgumentException e)
         {
             e.Message.Should().Be("SubPostDTO contains either both or none of comment or proposal DTOs");
+        }
+    }
+
+    [Property]
+    public async Task UserDataDTOGetsTheCorrectInformationTest(NonWhiteSpaceString observationText, NonWhiteSpaceString commentText, NonWhiteSpaceString proposalText)
+    {
+        // Arrange
+        using var dbOptions = new DbOptions();
+        dbOptions.SeedTaxonsOnly();
+        var databaseRepository = new DatabaseRepository(dbOptions.BisonDbContext);
+        var userDb = new UserService(databaseRepository, null);
+        var obsDb = new ObservationService(databaseRepository);
+        var cmtDb = new CommentService(databaseRepository);
+        var pplDb = new ProposalService(databaseRepository);
+
+        var user = await userDb.CreateUserAsync("testuser", "testuser@example.com", "testuser");
+        var obs = await obsDb.CreateObservationAsync(user.Id, "MSTSNM:Arter:c18811f4-f785-ea11-aa77-501ac539d1ea", observationText.Item); // Sølvhejre Taxon ID
+        var cmt = await cmtDb.CreateCommentAsync(user.Id, obs.Id, commentText.Item);
+        var ppl = await pplDb.CreateProposalAsync(user.Id, obs.Id, "MSTSNM:Arter:c18811f4-f785-ea11-aa77-501ac539d1ea", proposalText.Item); // Sølvhejre Taxon ID
+
+        // Act
+        var userDataDTO = await userDb.GetUserDataAsync(user.Id);
+
+        // Assert
+        userDataDTO.Id.Should().Be(user.Id);
+        userDataDTO.Name.Should().Be(user.Name);
+        userDataDTO.Username.Should().Be(user.Username);
+        userDataDTO.Email.Should().Be("testuser@example.com");
+        userDataDTO.PostIds.Count().Should().Be(3);
+        userDataDTO.PostIds.Select(p => p.Id).Contains(obs.Id).Should().BeTrue();
+        userDataDTO.PostIds.Select(p => p.Id).Contains(cmt.Id).Should().BeTrue();
+        userDataDTO.PostIds.Select(p => p.Id).Contains(ppl.Id).Should().BeTrue();
+    }
+
+    [Property]
+    public async Task UserServiceDeletesDataDontKeepPostsTest(NonWhiteSpaceString observationText, NonWhiteSpaceString commentText, NonWhiteSpaceString proposalText)
+    {
+        // Arrange
+        using var dbOptions = new DbOptions();
+        dbOptions.SeedTaxonsOnly();
+        var databaseRepository = new DatabaseRepository(dbOptions.BisonDbContext, null, new UpperInvariantLookupNormalizer());
+        var userDb = new UserService(databaseRepository, null);
+        var obsDb = new ObservationService(databaseRepository);
+        var cmtDb = new CommentService(databaseRepository);
+        var pplDb = new ProposalService(databaseRepository);
+
+        var user = await userDb.CreateUserAsync("testusername", "testuser@example.com", "testuser");
+        var obs = await obsDb.CreateObservationAsync(user.Id, "MSTSNM:Arter:c18811f4-f785-ea11-aa77-501ac539d1ea", observationText.Item); // Sølvhejre Taxon ID
+        var cmt = await cmtDb.CreateCommentAsync(user.Id, obs.Id, commentText.Item);
+        var ppl = await pplDb.CreateProposalAsync(user.Id, obs.Id, "MSTSNM:Arter:c18811f4-f785-ea11-aa77-501ac539d1ea", proposalText.Item); // Sølvhejre Taxon ID
+        var userDataDTO = await userDb.GetUserDataAsync(user.Id);
+        userDataDTO.Should().NotBeNull();
+        (await userDb.GetUserByIdAsync(user.Id)).Should().NotBeNull();
+
+        // Act
+        var hasDeleted = await userDb.DeleteUserDataAsync(user.Id, false);
+
+        // Assert
+        hasDeleted.Should().BeTrue();
+
+        try
+        {
+            var deletedUserDataDTO = await userDb.GetUserDataAsync(user.Id);
+            deletedUserDataDTO.Id.Should().Be(user.Id);
+            deletedUserDataDTO.Name.Should().NotBe(user.Name);
+            deletedUserDataDTO.Username.Should().NotBe(user.Username);
+            deletedUserDataDTO.Email.Should().NotBe("testuser@example.com");
+            deletedUserDataDTO.PostIds.Count().Should().Be(3);
+            foreach (PostDataDTO postDTO in deletedUserDataDTO.PostIds)
+            {
+                var post = await databaseRepository.GetPost(postDTO.Id);
+
+                switch (postDTO.Type)
+                {
+                    case "Observation":
+                        post.Text.Should().NotBe(obs.Description);
+                        break;
+                    case "Comment":
+                        post.Text.Should().NotBe(cmt.Comment);
+                        break;
+                    case "Proposal":
+                        post.Text.Should().NotBe(ppl.Text);
+                        break;
+                }
+            }
+        }
+        catch (ArgumentException ae)
+        {
+            Assert.Fail("User Id should not be null; " + ae.Message);
+        }
+        catch (UserDoesNotExistException ue)
+        {
+            Assert.Fail("User Id should still be connected to empty user; " + ue.Message);
+        }
+    }
+
+    [Property]
+    public async Task UserServiceDeletesDataDoKeepPostsTest(NonWhiteSpaceString observationText, NonWhiteSpaceString commentText, NonWhiteSpaceString proposalText)
+    {
+        // Arrange
+        using var dbOptions = new DbOptions();
+        dbOptions.SeedTaxonsOnly();
+        var databaseRepository = new DatabaseRepository(dbOptions.BisonDbContext, null, new UpperInvariantLookupNormalizer());
+        var userDb = new UserService(databaseRepository, null);
+        var obsDb = new ObservationService(databaseRepository);
+        var cmtDb = new CommentService(databaseRepository);
+        var pplDb = new ProposalService(databaseRepository);
+
+        var user = await userDb.CreateUserAsync("testusername", "testuser@example.com", "testuser");
+        var obs = await obsDb.CreateObservationAsync(user.Id, "MSTSNM:Arter:c18811f4-f785-ea11-aa77-501ac539d1ea", observationText.Item); // Sølvhejre Taxon ID
+        var cmt = await cmtDb.CreateCommentAsync(user.Id, obs.Id, commentText.Item);
+        var ppl = await pplDb.CreateProposalAsync(user.Id, obs.Id, "MSTSNM:Arter:c18811f4-f785-ea11-aa77-501ac539d1ea", proposalText.Item); // Sølvhejre Taxon ID
+        var userDataDTO = await userDb.GetUserDataAsync(user.Id);
+        userDataDTO.Should().NotBeNull();
+        (await userDb.GetUserByIdAsync(user.Id)).Should().NotBeNull();
+
+        // Act
+        var hasDeleted = await userDb.DeleteUserDataAsync(user.Id, true);
+
+        // Assert
+        hasDeleted.Should().BeTrue();
+
+        try
+        {
+            var deletedUserDataDTO = await userDb.GetUserDataAsync(user.Id);
+            deletedUserDataDTO.Id.Should().Be(user.Id);
+            deletedUserDataDTO.Name.Should().NotBe(user.Name);
+            deletedUserDataDTO.Username.Should().NotBe(user.Username);
+            deletedUserDataDTO.Email.Should().NotBe("testuser@example.com");
+            deletedUserDataDTO.PostIds.Count().Should().Be(3);
+            foreach (PostDataDTO postDTO in deletedUserDataDTO.PostIds)
+            {
+                var post = await databaseRepository.GetPost(postDTO.Id);
+
+                switch (postDTO.Type)
+                {
+                    case "Observation":
+                        post.Text.Should().Be(obs.Description);
+                        break;
+                    case "Comment":
+                        post.Text.Should().Be(cmt.Comment);
+                        break;
+                    case "Proposal":
+                        post.Text.Should().Be(ppl.Text);
+                        break;
+                }
+            }
+        }
+        catch (ArgumentException ae)
+        {
+            Assert.Fail("User Id should not be null; " + ae.Message);
+        }
+        catch (UserDoesNotExistException ue)
+        {
+            Assert.Fail("User Id should still be connected to empty user; " + ue.Message);
         }
     }
 }

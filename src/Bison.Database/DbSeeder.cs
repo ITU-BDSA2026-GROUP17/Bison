@@ -523,7 +523,7 @@ public static class DbSeeder
             bisonContext.Taxons.AddRange(taxons);
             bisonContext.Users.AddRange(users);
             bisonContext.Posts.AddRange(posts);
-            bisonContext.SaveChanges();
+            _ = bisonContext.SaveChanges();
         }
     }
 }

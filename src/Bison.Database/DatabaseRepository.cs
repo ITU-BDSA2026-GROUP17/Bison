@@ -1,14 +1,20 @@
 using Bison.Database.Exceptions;
 using Bison.Models;
 
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 
 namespace Bison.Database;
 
-public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
+public class DatabaseRepository(
+    BisonDbContext dbContext,
+    IPictureRepository? pictureRepository = null,
+    ILookupNormalizer? lookupNormalizer = null
+) : IDatabaseRepository
 {
     private readonly BisonDbContext _dbContext = dbContext;
+    private readonly IPictureRepository? _pictureRepository = pictureRepository;
+    private readonly ILookupNormalizer? _lookupNormalizer = lookupNormalizer;
 
     public async Task<List<Taxon>> GetTaxons(int? limit = null, int? skip = null)
     {
@@ -44,7 +50,7 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
     public async Task<User> CreateUser(string username, string email, string name)
     {
         var res = _dbContext.Users.Add(new User(username, email, name));
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
         return res.Entity;
     }
     public async Task<User?> GetUserById(string userId)
@@ -71,6 +77,79 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
                 ).ToListAsync()
             )
             : null;
+    }
+    public async Task<bool> DeleteUserData(string userId, bool keepPosts)
+    {
+        var user = await GetUserById(userId);
+        if (user is null) return false;
+
+        try
+        {
+            await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+            _dbContext.UserLogins.RemoveRange(await _dbContext.UserLogins
+                .Where(l => l.UserId == userId)
+                .ToListAsync()
+            );
+            _dbContext.UserClaims.RemoveRange(await _dbContext.UserClaims
+                .Where(u => u.UserId == userId)
+                .ToListAsync()
+            );
+
+            user.Name = "[DELETED]";
+            user.UserName = user.Id;
+            user.NormalizedUserName = _lookupNormalizer!.NormalizeName("[DELETED]");
+            user.Email = user.Id + "-deleted@example.com";
+            user.NormalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id);
+            user.EmailConfirmed = false;
+            user.LockoutEnabled = true;
+
+            if (!keepPosts)
+            {
+                var topTaxon = await _dbContext.Taxons.Where(t => t.Parent == null)
+                    .OrderBy(t => t.DWC_TaxonId)
+                    .Take(1)
+                    .SingleAsync();
+
+                foreach (var post in await _dbContext.Posts
+                    .Where(p => p.Author.Id == userId)
+                    .ToListAsync()
+                )
+                {
+                    post.Text = "[DELETED]";
+                    if (post is Observation obs)
+                    {
+                        obs.Taxon = topTaxon;
+                        obs.License = null;
+
+                        if (obs.PicturePath is string path)
+                        {
+                            if (_pictureRepository is not null)
+                            {
+                                _ = _pictureRepository.DeletePhoto(path);
+                                obs.PicturePath = null;
+                            }
+                            else Console.WriteLine("[WARNING] Please note that DatabaseRepository does not have IPictureRepository, so pictures cannot be deleted!!");
+                        }
+                    }
+                    else if (post is Proposal ppl)
+                    {
+                        ppl.Taxon = topTaxon;
+                    }
+                }
+            }
+
+            _ = await _dbContext.SaveChangesAsync();
+
+            await transaction.CommitAsync();
+            return true;
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine(e.Message);
+            Console.WriteLine(e.StackTrace);
+            return false;
+        }
     }
 
     public async Task<Post?> GetPost(int id)
@@ -110,7 +189,7 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
         {
             obs.PicturePath = newPicturePath.Length == 0 ? null : newPicturePath;
         }
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
     }
     public async Task<List<Observation>> GetObservations(int? limit = null, int? skip = null)
     {
@@ -161,7 +240,7 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
             PicturePath = picturePath,
             License = license
         });
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
         return (Observation)res.Entity;
     }
 
@@ -220,7 +299,7 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
             Observation = observation,
             Text = comment
         });
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
         return (Comment)res.Entity;
     }
     public async Task EditComment(int commentId, string? newText = null)
@@ -232,7 +311,7 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
         {
             com.Text = newText;
         }
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
     }
 
     public async Task<List<Proposal>> GetProposalsForObservation(int observationId, int? limit = null, int? skip = null)
@@ -272,7 +351,7 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
             Taxon = taxon,
             Text = text,
         });
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
         return (Proposal)res.Entity;
     }
     public async Task EditProposal(int proposalId, string? newTaxonId = null, string? newText = null)
@@ -292,6 +371,6 @@ public class DatabaseRepository(BisonDbContext dbContext) : IDatabaseRepository
         {
             ppl.Text = newText;
         }
-        await _dbContext.SaveChangesAsync();
+        _ = await _dbContext.SaveChangesAsync();
     }
 }

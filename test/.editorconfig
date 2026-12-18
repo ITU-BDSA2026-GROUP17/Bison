@@ -1,0 +1,3 @@
+#### .NET Coding Conventions ####
+[*.{cs,vb}]
+dotnet_diagnostic.IDE0058.severity = none

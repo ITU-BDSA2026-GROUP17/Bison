@@ -130,12 +130,7 @@ public class NameAttribute(string name) : Attribute
     }
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
-        if (obj is NameAttribute nameAttribute)
-        {
-            return nameAttribute.Name == Name;
-        }
-
-        return false;
+        return obj is NameAttribute nameAttribute && nameAttribute.Name == Name;
     }
 
     public override int GetHashCode()
@@ -147,7 +142,3 @@ public class NameAttribute(string name) : Attribute
         return Equals(Default);
     }
 }
-
-
-
-
