@@ -98,9 +98,9 @@ public class DatabaseRepository(
 
             user.Name = "[DELETED]";
             user.UserName = user.Id;
-            user.NormalizedUserName = _lookupNormalizer!.NormalizeName("[DELETED]");
+            user.NormalizedUserName = _lookupNormalizer!.NormalizeName(user.Id);
             user.Email = user.Id + "-deleted@example.com";
-            user.NormalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id);
+            user.NormalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id + "-deleted@example.com");
             user.EmailConfirmed = false;
             user.LockoutEnabled = true;
 
