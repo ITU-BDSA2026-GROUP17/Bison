@@ -13,6 +13,8 @@ public interface ICommentService
         return new CommentDTO(
             comment.Id,
             comment.CreatedAt.ToString(IDatabaseRepository.DATE_FORMAT),
+            comment.UpdatedAt.ToString(IDatabaseRepository.DATE_FORMAT),
+            comment.CreatedAt < comment.UpdatedAt,
             comment.Observation.Id,
             IUserService.ToUserDTO(comment.Author),
             comment.Text
@@ -22,4 +24,4 @@ public interface ICommentService
     public Task<Comment?> ToCommentAsync(CommentDTO commentDTO);
 }
 
-public record CommentDTO(int Id, string CreatedAt, int ObservationId, UserDTO Author, string Comment);
+public record CommentDTO(int Id, string CreatedAt, string UpdatedAt, bool Edited, int ObservationId, UserDTO Author, string Comment);

@@ -25,7 +25,7 @@ public class EditPostInputModel
 
     [DataType(DataType.Text)]
     [Display(Name = "Taxonomy")]
-    public string? TaxonId { get; set; } = default!;
+    public string? TaxonId { get; set; } = default;
 }
 
 [Authorize]
@@ -60,7 +60,7 @@ public partial class EditPostModel(
 
     public async Task<ActionResult> OnGet([FromRoute] int id)
     {
-        BisonLogger.LogRequestWithParams(_logger, "GET", "Observation", [id]);
+        BisonLogger.LogRequestWithParams(_logger, "GET", "EditPost", [id]);
         Post = (await _postService.GetPostAsync(id))!;
 
         if (Post is null || Post.Author.Username != User.Identity?.Name) return Redirect("/");
@@ -101,7 +101,7 @@ public partial class EditPostModel(
     {
         BisonLogger.LogRequestWithParams(_logger, "POST", "EditPost", [page, Input.Text, Input.TaxonId]);
 
-        var post = (await _postService.GetPostAsync(id))!;
+        var post = await _postService.GetPostAsync(id);
         var userId = _userManager.GetUserId(User);
         if (!_signInManager.IsSignedIn(User) || userId is null || post is null || post.Author.Id != userId)
             return Redirect("/");
@@ -125,7 +125,7 @@ public partial class EditPostModel(
     {
         if (post.Observation is not null)
         {
-            await _observationService.EditObservationAsync(obsId, Input.TaxonId, Input.Text);
+            _ = await _observationService.EditObservationAsync(obsId, Input.TaxonId, Input.Text);
         }
         if (post.Comment is not null)
         {

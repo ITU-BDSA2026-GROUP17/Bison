@@ -170,14 +170,14 @@ public class ExternalLoginModel : PageModel
 
     private async Task<IActionResult?> TryConnectEmail(ExternalLoginInfo info, string returnUrl)
     {
-        _logger.LogTrace("Trying to find email '{email}', {user}", Input.Email, await _emailStore.FindByEmailAsync("test@example.com", CancellationToken.None));
+        _logger.LogTrace("Trying to find email '{email}'", Input.Email);
         if (
             await _emailStore.FindByEmailAsync(
                 _lookupNormalizer.NormalizeEmail(Input.Email), CancellationToken.None
             ) is User foundUser
         )
         {
-            _logger.LogTrace("Found email, test if user owns");
+            _logger.LogTrace("Found email, test if user {} owns", foundUser.Id);
             // if email exists in db, check if they own it according to the third party (we assume the third-party verifies it)
             //
             // this check is done to ensure there exists only one account per email.

@@ -38,32 +38,36 @@ public class CreateObservationInputModel
         ErrorMessage = "Your photo must be less than 5 megabytes"
     )]
     public IFormFile? Photo { get; set; } = default;
+
+    [DataType(DataType.Text)]
+    [Display(Name = "License")]
+    public License? License { get; set; } = default;
 }
 
 public partial class PublicModel(
     IObservationService service,
     ITaxonService taxonService,
+    IPictureService pictureService,
     ILogger<PublicModel> logger,
     UserManager<User> userService,
-    SignInManager<User> signInManager,
-    IConfiguration options
+    SignInManager<User> signInManager
 ) : PageModel
 {
     internal static readonly int PAGE_SIZE = 32;
 
     private readonly IObservationService _service = service;
     private readonly ITaxonService _taxonService = taxonService;
+    private readonly IPictureService _pictureService = pictureService;
     private readonly ILogger<PublicModel> _logger = logger;
 
     private readonly UserManager<User> _userManager = userService;
     private readonly SignInManager<User> _signInManager = signInManager;
 
-    private readonly string _pictureBasePath = options.GetValue<string>("PictureBasePath")!;
-
     public string? BackwardUrl;
     public string? ForwardUrl;
     public List<ObservationDTO>? Observations { get; set; }
     public List<SelectListItem> Taxons { get; set; } = [];
+    public List<SelectListItem> Licenses { get; set; } = [];
 
     [BindProperty]
     public CreateObservationInputModel Input { get; set; } = default!;
@@ -73,11 +77,17 @@ public partial class PublicModel(
         BisonLogger.LogRequestWithParams(_logger, "GET", "Public", [page, taxonId]);
 
         if (User.Identity is not null && User.Identity.IsAuthenticated)
+        {
             Taxons = [..
                 (await _taxonService.GetTaxonsAsync())
                 .Where(t => t.VernacularName != null)
                 .Select(t => new SelectListItem(t.VernacularName, t.DwCId))
             ];
+            Licenses = [..
+                Enum.GetValues<License>().ToList()
+                .Select((l) => new SelectListItem(l.ToNameString(), ((int)l).ToString()))
+           ];
+        }
 
         page = page < 2 ? 1 : page;
 
@@ -118,7 +128,7 @@ public partial class PublicModel(
 
     public async Task<ActionResult> OnPostAsync([FromQuery] int page = 0, [FromQuery] string taxonId = "")
     {
-        BisonLogger.LogRequestWithParams(_logger, "POST", "Public", [page, taxonId, Input.Observation, Input.TaxonId, Input.Photo]);
+        BisonLogger.LogRequestWithParams(_logger, "POST", "Public", [page, taxonId, Input.Observation, Input.TaxonId, Input.Photo, Input.License]);
 
         var userId = _userManager.GetUserId(User);
         if (!_signInManager.IsSignedIn(User) || userId is null)
@@ -143,17 +153,7 @@ public partial class PublicModel(
         {
             if (Input.Photo is { Length: > 0 })
             {
-                var ext = Path.GetExtension(Input.Photo.FileName)
-                    .ToLowerInvariant()
-                    .Replace(".", string.Empty);
-                var guid = Guid.NewGuid();
-
-                Directory.CreateDirectory(_pictureBasePath);
-                var path = Path.Combine(_pictureBasePath, $"{guid}.{ext}");
-
-                await using var stream = System.IO.File.Create(path);
-                await Input.Photo.CopyToAsync(stream);
-                picturePath = $"{guid}.{ext}";
+                picturePath = await _pictureService.SavePhotoAsync(Input.Photo.FileName, Input.Photo.OpenReadStream());
             }
         }
         catch (Exception e)
@@ -161,7 +161,23 @@ public partial class PublicModel(
             Console.WriteLine(e);
         }
 
-        var obs = await _service.CreateObservationAsync(userId, taxon.DwCId, Input.Observation, picturePath);
+        License? license = null;
+
+        if (picturePath != null)
+        {
+            if (Input.License == null)
+            {
+                ModelState.AddModelError("Input.License", "A License must be chosen when a picture is attached.");
+                return await OnGet(page, taxonId);
+            }
+            else
+            {
+                license = Input.License;
+                Console.WriteLine($"Picture allowed and license {license.ToNameString()} was selected");
+                LogSelectLicense(_logger, license.ToNameString() ?? "N/A");
+            }
+        }
+        var obs = await _service.CreateObservationAsync(userId, taxon.DwCId, Input.Observation, picturePath, license);
 
         LogCreatedObservation(_logger, obs.Id);
 
@@ -180,4 +196,7 @@ public partial class PublicModel(
 
     [LoggerMessage(Level = LogLevel.Trace, Message = "Created observation with id {obsId}")]
     public static partial void LogCreatedObservation(ILogger logger, int obsId);
+
+    [LoggerMessage(Level = LogLevel.Trace, Message = "Picture allowed and license {licenseName} was selected")]
+    public static partial void LogSelectLicense(ILogger logger, string licenseName);
 }

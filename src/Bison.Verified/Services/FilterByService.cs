@@ -4,8 +4,9 @@ using Bison.Models;
 
 public class FilterByService
 {
-    public static IList<Observation> FilterByTaxon(Taxon root, IList<Observation> observations)
+    public static IList<Observation> FilterByTaxon(Taxon root, IEnumerable<Observation> observations)
     {
-        return [.. __default.FilterBy(root, new Dafny.ArraySequence<Observation>(observations.ToArray()))];
+        var obsArray = observations as Observation[] ?? [.. observations];
+        return [.. __default.FilterBy(root, new Dafny.ArraySequence<Observation>(obsArray))];
     }
 }

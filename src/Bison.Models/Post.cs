@@ -8,6 +8,7 @@ public class Post : IEquatable<Post>
 {
     public int Id { get; set; }
     public DateTime CreatedAt { get; set; } //should use ObservationService.DATE_FORMAT for the format of it
+    public DateTime UpdatedAt { get; set; }
 
     public required User Author { get; set; }
     [MaxLength(512)]

@@ -11,16 +11,17 @@
 <div>
     <h2> Editing @Model.Post.Type @Model.Post.Id </h2>
     <div class="observationbox">
-        @using (Html.BeginForm(FormMethod.Post, new { enctype="multipart/form-data"})) {
+        @using (Html.BeginForm(FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
             <div class="form-floating mb-3">
                 @Html.TextBoxFor(model => model.Input.Text)
                 @Html.ValidationMessageFor(model => model.Input.Text)
             </div>
-            @if(Model.Post.Comment is null)
+            @if (Model.Post.Comment is null)
             {
                 <div class="form-floating mb-3">
-                   	@Html.DropDownListFor(model => model.Input.TaxonId, Model.Taxons, "Select a Taxonomy", "")
-                   	@Html.ValidationMessageFor(model => model.Input.TaxonId)
+                    @Html.DropDownListFor(model => model.Input.TaxonId, Model.Taxons, "Select a Taxonomy", "")
+                    @Html.ValidationMessageFor(model => model.Input.TaxonId)
                 </div>
             }
             <div>

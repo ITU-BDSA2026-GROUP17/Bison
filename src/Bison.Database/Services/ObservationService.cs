@@ -21,7 +21,7 @@ public class ObservationService(IDatabaseRepository databaseRepository) : IObser
     }
     public async Task<List<ObservationDTO>> GetObservationsByTaxonAsync(string taxonId, int? limit = null, int? skip = null)
     {
-        await _repository.GetTaxons(); // load all taxons in memory (else ef core might show bad ones)
+        _ = await _repository.GetTaxons(); // load all taxons in memory (else ef core might show bad ones)
         var taxon = await _repository.GetTaxonByDWCId(taxonId) ?? throw new TaxonIdDoesNotExistException(taxonId);
         var filtered = FilterByService.FilterByTaxon(
             taxon,
@@ -34,10 +34,10 @@ public class ObservationService(IDatabaseRepository databaseRepository) : IObser
         var obs = await _repository.GetObservations(limit, skip);
         return [.. obs.Select(IObservationService.ToObservationDTO)];
     }
-    public async Task<ObservationDTO> CreateObservationAsync(string userId, string taxonId, string description, string? picturePath = null)
+    public async Task<ObservationDTO> CreateObservationAsync(string userId, string taxonId, string description, string? picturePath = null, License? license = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(description);
-        var obs = await _repository.CreateObservation(userId, taxonId, description, picturePath);
+        var obs = await _repository.CreateObservation(userId, taxonId, description, picturePath, license);
         return IObservationService.ToObservationDTO(obs);
     }
     public async Task<ObservationDTO?> EditObservationAsync(int obsId, string? newTaxonId = null, string? newDescription = null, string? newPicturePath = null)
@@ -49,7 +49,7 @@ public class ObservationService(IDatabaseRepository databaseRepository) : IObser
     public async Task<List<SubPostDTO>> GetSubPostsAsync(int id, int? limit = null, int? skip = null)
     {
         var obs = await _repository.GetSubpostsForObservation(id, limit, skip);
-        return [.. obs.Select(IObservationService.ToPostDTO)];
+        return [.. obs.Select(IObservationService.ToSubPostDTO)];
     }
 
     public async Task<Observation?> ToObservationAsync(ObservationDTO observationDTO)
@@ -73,3 +73,4 @@ public class ObservationService(IDatabaseRepository databaseRepository) : IObser
         throw new ArgumentException("SubPostDTO contains neither comment nor proposal DTOs");
     }
 }
+

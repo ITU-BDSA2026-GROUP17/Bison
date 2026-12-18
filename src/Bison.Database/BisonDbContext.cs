@@ -15,19 +15,40 @@ public class BisonDbContext(DbContextOptions<BisonDbContext> options) : Identity
     {
         base.OnModelCreating(modelBuilder);
 
+#pragma warning disable IDE0058
         modelBuilder.Entity<Taxon>()
-            .HasIndex(c => c.DWC_TaxonId)
+            .HasIndex(t => t.DWC_TaxonId)
             .IsUnique();
 
         modelBuilder.Entity<Observation>();
         modelBuilder.Entity<Comment>();
         modelBuilder.Entity<Proposal>();
         modelBuilder.Entity<Post>()
-            .Property(pro => pro.CreatedAt)
-            .HasDefaultValueSql("CURRENT_TIMESTAMP");
-        modelBuilder.Entity<Post>()
-            .Navigation(pro => pro.Author)
+            .Navigation(p => p.Author)
+            .IsRequired()
             .AutoInclude();
+#pragma warning restore IDE0058
+    }
+
+    public async Task<int> SaveChangesAsync()
+    {
+        var selectedEntityList = ChangeTracker.Entries()
+            .Where(x => (x.Entity is Post) &&
+                        (x.State == EntityState.Added || x.State == EntityState.Modified)).ToList();
+
+        selectedEntityList.ForEach(entity =>
+        {
+            if (entity.Entity is Post post)
+            {
+                var curr = DateTime.Now;
+                post.UpdatedAt = curr;
+
+                if (entity.State == EntityState.Added)
+                    post.CreatedAt = curr;
+            }
+        });
+
+        return await base.SaveChangesAsync();
     }
 }
 
@@ -35,8 +56,9 @@ internal class BisonContextFactory : IDesignTimeDbContextFactory<BisonDbContext>
 {
     public BisonDbContext CreateDbContext(string[] args)
     {
-        var optionsBuilder = new DbContextOptionsBuilder<BisonDbContext>();
-        optionsBuilder.UseSqlite($"Data Source=:memory:");
+        var optionsBuilder =
+            new DbContextOptionsBuilder<BisonDbContext>()
+            .UseSqlite($"Data Source=:memory:");
 
         return new BisonDbContext(optionsBuilder.Options);
     }
