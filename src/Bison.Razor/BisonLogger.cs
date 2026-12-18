@@ -1,5 +1,9 @@
 namespace Bison.Razor;
 
+// a partial class that holds some common log functions
+// 
+// these functions are created using the LoggerMessage attribute
+// as it optimizes any string formatting out when the level is too high
 public partial class BisonLogger
 {
     [LoggerMessage(Level = LogLevel.Trace, Message = "Got {method} request for {route}, with params {args}")]

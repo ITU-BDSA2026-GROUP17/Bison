@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Bison.Razor.Pages;
 
+// sets the body limit to a high enough limit, that it would not be hit by the other values
 [RequestFormLimits(MultipartBodyLengthLimit = 33_554_432)]
 public class CreateObservationInputModel
 {
@@ -63,8 +64,10 @@ public partial class PublicModel(
     private readonly UserManager<User> _userManager = userService;
     private readonly SignInManager<User> _signInManager = signInManager;
 
+    // these two urls enable pagination
     public string? BackwardUrl;
     public string? ForwardUrl;
+
     public List<ObservationDTO>? Observations { get; set; }
     public List<SelectListItem> Taxons { get; set; } = [];
     public List<SelectListItem> Licenses { get; set; } = [];
@@ -89,6 +92,7 @@ public partial class PublicModel(
            ];
         }
 
+        // normalize page number
         page = page < 2 ? 1 : page;
 
         if (page > 1)
@@ -132,17 +136,17 @@ public partial class PublicModel(
 
         var userId = _userManager.GetUserId(User);
         if (!_signInManager.IsSignedIn(User) || userId is null)
-            return Forbid();
+            return Forbid(); // ensure signed in
 
         if (!ModelState.IsValid)
-            return await OnGet(page, taxonId);
+            return await OnGet(page, taxonId); // ensure valid model state
 
         var taxon = await _taxonService.GetTaxonById(Input.TaxonId);
         if (taxon is null)
         {
             BisonLogger.LogInvalidTaxon(_logger, Input.TaxonId);
             ModelState.AddModelError("Input.TaxonId", "Invalid taxonomy chosen, please choose another.");
-            return await OnGet(page, taxonId ?? "");
+            return await OnGet(page, taxonId);
         }
 
         BisonLogger.LogIsValidModel(_logger);
@@ -181,7 +185,7 @@ public partial class PublicModel(
 
         LogCreatedObservation(_logger, obs.Id);
 
-        Input = default!;
+        Input = default!; // reset model state after successful upload
         ModelState.Clear();
 
         BisonLogger.ReturningPage(_logger);

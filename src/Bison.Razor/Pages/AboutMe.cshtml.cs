@@ -48,7 +48,7 @@ public partial class AboutMeModel(
     [BindProperty]
     public DeleteMyDataInputModel Input { get; set; } = new();
 
-    public async Task<ActionResult> OnGet([FromQuery] string delete)
+    public async Task<ActionResult> OnGet([FromQuery] string? delete)
     {
         BisonLogger.LogRequestWithParams(_logger, "GET", "AboutMe", []);
 
@@ -70,6 +70,7 @@ public partial class AboutMeModel(
         Values.Add(("GitHubConnection", userData.GitHubConnection));
         Values.Add(("Email", userData.Email));
 
+        // if delete is in query, then user pressed "Forget me!" button
         WantsToDelete = delete is not null;
 
         BisonLogger.ReturningPage(_logger);

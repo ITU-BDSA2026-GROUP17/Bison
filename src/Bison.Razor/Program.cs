@@ -36,6 +36,7 @@ builder.Services.PostConfigure<PictureRepositorySettings>(options =>
             var root = Environment.CurrentDirectory;
             while (!File.Exists(Path.Combine(root, "Bison.sln")))
             {
+                // continue upwards till we find solution file at (root)/Bison.sln
                 root = Path.GetDirectoryName(root)!;
             }
             options.BasePath = options.BasePath.Replace("%ROOT%", root);
@@ -53,6 +54,8 @@ builder.Services.AddDbContext<BisonDbContext>((options) =>
             )
         )
         {
+            // if db path exists and it is NOT a directory, ensure it is created
+            // and then let ef core use that for sqlite
             if (Path.GetDirectoryName(dbPath) is string dirPath)
             {
                 _ = Directory.CreateDirectory(dirPath);
@@ -110,7 +113,6 @@ if (!app.Environment.IsDevelopment())
 {
     logger.LogInformation("Production Environment Detected");
     _ = app.UseExceptionHandler("/Error")
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
         .UseHsts();
 }
 
@@ -125,6 +127,7 @@ using (var scope = app.Services.CreateScope())
     // ensure PictureBasePath folder exists
     _ = Directory.CreateDirectory(settings.Value.BasePath);
 
+    // setup static files for pictures path, so /pictures/(picturePathFromDb) returns the exact picture
     _ = app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = new PhysicalFileProvider(settings.Value.BasePath),

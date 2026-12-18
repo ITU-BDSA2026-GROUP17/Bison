@@ -67,6 +67,8 @@ public partial class EditPostModel(
 
         if (Post.Comment is null)
         {
+            // is either observation or proposal
+
             Taxons = [..
                 (await _taxonService.GetTaxonsAsync())
                 .Where(t => t.VernacularName != null)
