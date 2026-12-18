@@ -268,7 +268,7 @@ public partial class UITests : PageTest
         await ServerProcess.CreateUser(Page, "Test User", "testuser");
         await Page.Locator("#Input_Observation").ClickAsync();
         await Page.Locator("#Input_Observation").FillAsync("Any post");
-        await Page.Locator("#Input_TaxonId").SelectOptionAsync(new[] { "MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea" });
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea"]);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "Forget me!" }).ClickAsync();
@@ -283,12 +283,39 @@ public partial class UITests : PageTest
         await ServerProcess.CreateUser(Page, "Test User", "testuser");
         await Page.Locator("#Input_Observation").ClickAsync();
         await Page.Locator("#Input_Observation").FillAsync("Any post");
-        await Page.Locator("#Input_TaxonId").SelectOptionAsync(new[] { "MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea" });
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea"]);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
         await Page.GetByRole(AriaRole.Link, new() { Name = "Forget me!" }).ClickAsync();
-        await Page.GetByLabel("Can we keep your posts?").SelectOptionAsync(new[] { "1" });
+        await Page.GetByLabel("Can we keep your posts?").SelectOptionAsync(["1"]);
         await Page.GetByRole(AriaRole.Button, new() { Name = "Confirm" }).ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "[DELETED] [DELETED] — (Å" })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "Test User Any post" })).Not.ToBeVisibleAsync();
+    }
+
+    [Test]
+    public async Task ForgetMeTwiceSameUsernameRegression()
+    {
+        await Page.GotoAsync("/");
+        await ServerProcess.CreateUser(Page, "Test User", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("Original post");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Forget me!" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Confirm" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "[DELETED] Original post" })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "Test User Original post" })).Not.ToBeVisibleAsync();
+        await ServerProcess.CreateUser(Page, "Test User 2", "testuser");
+        await Page.Locator("#Input_Observation").ClickAsync();
+        await Page.Locator("#Input_Observation").FillAsync("New post");
+        await Page.Locator("#Input_TaxonId").SelectOptionAsync(["MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea"]);
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Share" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "About Me" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Link, new() { Name = "Forget me!" }).ClickAsync();
+        await Page.GetByRole(AriaRole.Button, new() { Name = "Confirm" }).ClickAsync();
+        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "[DELETED] New post" })).ToBeVisibleAsync();
+        await Expect(Page.GetByRole(AriaRole.Listitem).Filter(new() { HasText = "Test User 2 New post" })).Not.ToBeVisibleAsync();
     }
 }

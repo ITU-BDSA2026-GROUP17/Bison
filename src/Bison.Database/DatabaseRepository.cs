@@ -98,45 +98,15 @@ public class DatabaseRepository(
 
             user.Name = "[DELETED]";
             user.UserName = user.Id;
-            user.NormalizedUserName = _lookupNormalizer!.NormalizeName("[DELETED]");
+            user.NormalizedUserName = _lookupNormalizer!.NormalizeName(user.Id);
             user.Email = user.Id + "-deleted@example.com";
-            user.NormalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id);
+            user.NormalizedEmail = _lookupNormalizer!.NormalizeEmail(user.Id + "-deleted@example.com");
             user.EmailConfirmed = false;
             user.LockoutEnabled = true;
 
             if (!keepPosts)
             {
-                var topTaxon = await _dbContext.Taxons.Where(t => t.Parent == null)
-                    .OrderBy(t => t.DWC_TaxonId)
-                    .Take(1)
-                    .SingleAsync();
-
-                foreach (var post in await _dbContext.Posts
-                    .Where(p => p.Author.Id == userId)
-                    .ToListAsync()
-                )
-                {
-                    post.Text = "[DELETED]";
-                    if (post is Observation obs)
-                    {
-                        obs.Taxon = topTaxon;
-                        obs.License = null;
-
-                        if (obs.PicturePath is string path)
-                        {
-                            if (_pictureRepository is not null)
-                            {
-                                _ = _pictureRepository.DeletePhoto(path);
-                                obs.PicturePath = null;
-                            }
-                            else Console.WriteLine("[WARNING] Please note that DatabaseRepository does not have IPictureRepository, so pictures cannot be deleted!!");
-                        }
-                    }
-                    else if (post is Proposal ppl)
-                    {
-                        ppl.Taxon = topTaxon;
-                    }
-                }
+                await DeletePosts(userId);
             }
 
             _ = await _dbContext.SaveChangesAsync();
@@ -149,6 +119,41 @@ public class DatabaseRepository(
             Console.WriteLine(e.Message);
             Console.WriteLine(e.StackTrace);
             return false;
+        }
+    }
+
+    private async Task DeletePosts(string userId)
+    {
+        var topTaxon = await _dbContext.Taxons.Where(t => t.Parent == null)
+            .OrderBy(t => t.DWC_TaxonId)
+            .Take(1)
+            .SingleAsync();
+
+        foreach (var post in await _dbContext.Posts
+            .Where(p => p.Author.Id == userId)
+            .ToListAsync()
+        )
+        {
+            post.Text = "[DELETED]";
+            if (post is Observation obs)
+            {
+                obs.Taxon = topTaxon;
+                obs.License = null;
+
+                if (obs.PicturePath is string path)
+                {
+                    if (_pictureRepository is not null)
+                    {
+                        _ = _pictureRepository.DeletePhoto(path);
+                        obs.PicturePath = null;
+                    }
+                    else Console.WriteLine("[WARNING] Please note that DatabaseRepository does not have IPictureRepository, so pictures cannot be deleted!!");
+                }
+            }
+            else if (post is Proposal ppl)
+            {
+                ppl.Taxon = topTaxon;
+            }
         }
     }
 
