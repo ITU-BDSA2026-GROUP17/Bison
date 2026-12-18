@@ -34,8 +34,6 @@ public class ServerProcess
                 info.AddEnvironmentVariable(entry.Key.ToString() ?? "", entry.Value?.ToString());
             }
 
-            info.AddEnvironmentVariable("PictureRepositorySettings__BasePath", Path.Join(rootDir, "/pictures/"));
-
             return info;
         }
     }
