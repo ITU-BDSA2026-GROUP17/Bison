@@ -22,7 +22,7 @@ public class ObservationService(IDatabaseRepository databaseRepository) : IObser
     public async Task<List<ObservationDTO>> GetObservationsByTaxonAsync(string taxonId, int? limit = null, int? skip = null)
     {
         _ = await _repository.GetTaxons(); // load all taxons in memory (else ef core might show bad ones)
-        var taxon = await _repository.GetTaxonByDWCId(taxonId) ?? throw new TaxonIdDoesNotExistException(taxonId);
+        var taxon = await _repository.GetTaxonByDWCId(taxonId) ?? await _repository.GetTaxonByVernacularName(taxonId) ?? throw new TaxonIdDoesNotExistException(taxonId);
         var filtered = FilterByService.FilterByTaxon(
             taxon,
             await _repository.GetObservations(limit, skip)

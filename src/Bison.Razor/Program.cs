@@ -26,8 +26,8 @@ builder.Services
     .ValidateOnStart();
 builder.Services.PostConfigure<PictureRepositorySettings>(options =>
     {
-        // if we are in dev, and basepath is has the special variable "%ROOT%" in it
-        // replace said variable with the directory that contains the solution file
+        // If we are in dev, and basepath is has the special variable "%ROOT%" in it.
+        // Replace said variable with the directory that contains the solution file.
         if (
             builder.Environment.IsDevelopment() &&
             options.BasePath.Contains("%ROOT%")
@@ -36,6 +36,7 @@ builder.Services.PostConfigure<PictureRepositorySettings>(options =>
             var root = Environment.CurrentDirectory;
             while (!File.Exists(Path.Combine(root, "Bison.sln")))
             {
+                // Continue upwards till we find solution file at (root)/Bison.sln.
                 root = Path.GetDirectoryName(root)!;
             }
             options.BasePath = options.BasePath.Replace("%ROOT%", root);
@@ -53,10 +54,12 @@ builder.Services.AddDbContext<BisonDbContext>((options) =>
             )
         )
         {
+            // If db path exists and it is NOT a directory, ensure it is created
+            // and then let ef core use that for sqlite.
             if (Path.GetDirectoryName(dbPath) is string dirPath)
             {
                 _ = Directory.CreateDirectory(dirPath);
-                // ensures the directory of the file exists SQLite will fail with error 14
+                // Ensures the directory of the file exists SQLite will fail with error 14.
             }
             _ = options.UseSqlite($"Data Source={dbPath}");
         }
@@ -110,7 +113,6 @@ if (!app.Environment.IsDevelopment())
 {
     logger.LogInformation("Production Environment Detected");
     _ = app.UseExceptionHandler("/Error")
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
         .UseHsts();
 }
 
@@ -122,9 +124,10 @@ using (var scope = app.Services.CreateScope())
 {
     var settings = scope.ServiceProvider.GetRequiredService<IOptions<PictureRepositorySettings>>();
 
-    // ensure PictureBasePath folder exists
+    // Ensure PictureBasePath folder exists.
     _ = Directory.CreateDirectory(settings.Value.BasePath);
 
+    // Setup static files for pictures path, so /pictures/(picturePathFromDb) returns the exact picture.
     _ = app.UseStaticFiles(new StaticFileOptions
     {
         FileProvider = new PhysicalFileProvider(settings.Value.BasePath),

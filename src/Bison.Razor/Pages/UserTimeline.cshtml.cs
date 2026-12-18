@@ -12,8 +12,10 @@ public partial class UserTimelineModel(IObservationService service, IUserService
     private readonly IUserService _userService = uService;
     private readonly ILogger<UserTimelineModel> _logger = logger;
 
+    // these two urls enable pagination
     public string? BackwardUrl;
     public string? ForwardUrl;
+
     public List<ObservationDTO>? Observations { get; set; }
     public List<SelectListItem> Taxons { get; set; } = [];
 
@@ -21,6 +23,7 @@ public partial class UserTimelineModel(IObservationService service, IUserService
     {
         BisonLogger.LogRequestWithParams(_logger, "GET", "UserTimeline", [author, page]);
 
+        // normalize page number
         page = page < 2 ? 1 : page;
 
         if (page > 1)
@@ -42,6 +45,7 @@ public partial class UserTimelineModel(IObservationService service, IUserService
 
         if (Observations?.Count == PublicModel.PAGE_SIZE)
         {
+            // if the observations list has page size amount of items
             ForwardUrl = $"/obs/{author}?page={page + 1}";
         }
 
