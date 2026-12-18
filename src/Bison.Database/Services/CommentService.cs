@@ -6,6 +6,7 @@ public class CommentService(IDatabaseRepository databaseRepository) : ICommentSe
 {
     private readonly IDatabaseRepository _repository = databaseRepository;
 
+
     public async Task<List<CommentDTO>> GetCommentsByObservationIdAsync(int observationId, int? limit = null, int? skip = null)
     {
         return [..

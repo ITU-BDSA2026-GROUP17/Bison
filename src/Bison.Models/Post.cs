@@ -19,7 +19,7 @@ public class Post : IEquatable<Post>
     /// </summary>
     public DateTime CreatedAt { get; set; }
     /// <summary>
-    /// When the post was updated.
+    /// When the post was last updated.
     /// <br/> Should use ObservationService.DATE_FORMAT for the format.
     /// </summary>
     public DateTime UpdatedAt { get; set; }

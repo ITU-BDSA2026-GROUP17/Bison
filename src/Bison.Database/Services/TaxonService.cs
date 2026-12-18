@@ -31,8 +31,8 @@ public class TaxonService(IDatabaseRepository databaseRepository) : ITaxonServic
         ];
     }
 
-    public Task<Taxon?> ToTaxonAsync(TaxonDTO taxonDto)
+    public Task<Taxon?> ToTaxonAsync(TaxonDTO taxonDTO)
     {
-        return _repository.GetTaxonByDWCId(taxonDto.DwCId);
+        return _repository.GetTaxonByDWCId(taxonDTO.DwCId);
     }
 }
