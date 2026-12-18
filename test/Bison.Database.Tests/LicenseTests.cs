@@ -27,7 +27,7 @@ public class LicenseTests
     [Fact]
     public static void NameListTest()
     {
-        var nameList = EnumExtensions.NameList();
+        var nameList = LicenseExtensions.NameList();
         nameList.Count.Should().Be(List.Length);
         for (int i = 0; i < nameList.Count; i++)
         {
@@ -38,7 +38,7 @@ public class LicenseTests
     [Fact]
     public static void DescriptionListTest()
     {
-        var descriptionList = EnumExtensions.DescriptionList();
+        var descriptionList = LicenseExtensions.DescriptionList();
         descriptionList.Count.Should().Be(List.Length);
         for (int i = 0; i < descriptionList.Count; i++)
         {

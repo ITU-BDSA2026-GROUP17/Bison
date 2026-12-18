@@ -26,93 +26,39 @@ public enum License
     by_sa
 }
 
-public static class EnumExtensions
+public static class LicenseExtensions
 {
+    [return: NotNullIfNotNull(nameof(license))]
     public static string? ToNameString(this License? license)
     {
-        if (license is null)
-        {
-            return null;
-        }
-
-        Type typeOfEnum = license.GetType();
-        var licenseString = license.ToString();
-
-        var fi = typeOfEnum.GetField(licenseString!);
-
-        var attr = (NameAttribute?)fi!.GetCustomAttributes(typeof(NameAttribute), false).FirstOrDefault();
-
-        string val = attr!.Name;
-        return val!;
+        return license is License license1 ? license1.ToNameString() : null;
     }
     public static string ToNameString(this License license)
     {
-        Type typeOfEnum = license.GetType();
         var licenseString = license.ToString();
+        var fi = license.GetType().GetField(licenseString)!;
 
-        var fi = typeOfEnum.GetField(licenseString!);
-
-        var attr = (NameAttribute?)fi!.GetCustomAttributes(typeof(NameAttribute), false).FirstOrDefault();
-
-        string val = attr!.Name;
-        return val!;
+        var attr = (NameAttribute)fi.GetCustomAttributes(typeof(NameAttribute), false).First();
+        return attr.Name;
     }
-    public static List<string> NameList()
-    {
-        List<string> names = [];
-        foreach (var value in Enum.GetValues<License>().ToList())
-        {
-            var name = value.ToNameString();
-            if (name is not null)
-            {
-                names.Add(name);
-            }
-        }
-        return names;
-    }
+    [return: NotNullIfNotNull(nameof(license))]
     public static string? ToDescriptionString(this License? license)
     {
-        if (license is null)
-        {
-            return null;
-        }
-
-        Type typeOfEnum = license.GetType();
-        var licenseString = license.ToString();
-
-        var fi = typeOfEnum.GetField(licenseString!);
-
-        var attr = (DescriptionAttribute?)fi!.GetCustomAttributes(typeof(DescriptionAttribute), false).FirstOrDefault();
-
-        string val = attr!.Description;
-        return val!;
+        return license is License license1 ? license1.ToDescriptionString() : null;
     }
     public static string ToDescriptionString(this License license)
     {
-        Type typeOfEnum = license.GetType();
         var licenseString = license.ToString();
+        var fi = license.GetType().GetField(licenseString)!;
 
-        var fi = typeOfEnum.GetField(licenseString!);
-
-        var attr = (DescriptionAttribute?)fi!.GetCustomAttributes(typeof(DescriptionAttribute), false).FirstOrDefault();
-
-        string val = attr!.Description;
-        return val!;
+        var attr = (DescriptionAttribute)fi.GetCustomAttributes(typeof(DescriptionAttribute), false).First();
+        return attr.Description;
     }
 
-    public static List<string> DescriptionList()
-    {
-        List<string> descriptions = [];
-        foreach (var value in Enum.GetValues<License>().ToList())
-        {
-            var description = value.ToDescriptionString();
-            if (description is not null)
-            {
-                descriptions.Add(description);
-            }
-        }
-        return descriptions;
-    }
+    public static IList<string> NameList() =>
+        [.. Enum.GetValues<License>().Select(v => v.ToNameString())];
+    public static IList<string> DescriptionList() =>
+        [.. Enum.GetValues<License>().Select(v => v.ToDescriptionString())];
 }
 
 [AttributeUsage(AttributeTargets.All)]
