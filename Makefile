@@ -1,6 +1,6 @@
 .PHONY: all build clean zip ci dafny run coverage-report
 
-NET_VERSION := net8.0
+NET_VERSION := net8
 BUILD_PROJECT := Bison.Razor
 BASE_PATH := src/$(BUILD_PROJECT)/
 OS := linux win osx
@@ -38,14 +38,12 @@ coverage-report: $(wildcard test/**/coverage.cobertura.xml)
 	dotnet reportgenerator -reports:"test/**/coverage.cobertura.xml" -targetdir:"coverage-report" -reporttypes:Html
 
 build: $(TARGETS)
-	@echo $(TARGETS)
 
 zip:
-	rm -rf dist/*.zip
+	@rm -rf dist/*.zip
 	@mkdir -p dist
-	$(foreach platform,$(PLATFORMS),\
-		(ext="$(call get_ext,$(platform))"; CURRENT="$$(pwd)"; \
-		cd ${BASE_PATH}bin/Release/$(NET_VERSION)/$(platform)/publish && zip -r -9 -J $$CURRENT/dist/bison-$(platform).zip ./*); \
+	CURRENT="$$(pwd)" $(foreach platform,$(PLATFORMS),\
+		&& (cd ${BASE_PATH}bin/Release/$(NET_VERSION)/$(platform)/publish && zip -r -9 -J $$CURRENT/dist/bison-$(platform).zip ./*) \
 	)
 
 ci: build zip
