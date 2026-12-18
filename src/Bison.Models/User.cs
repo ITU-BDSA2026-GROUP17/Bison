@@ -6,7 +6,7 @@ namespace Bison.Models;
 
 /// <summary>
 /// A representative of a person using our service. Has the following attributes:
-/// <br/> UserName, Email, Name, and Posts
+/// <br/> UserName, Email, Name, and Posts.
 /// </summary>
 public sealed class User : IdentityUser
 {
@@ -21,7 +21,7 @@ public sealed class User : IdentityUser
     public List<Post> Posts { get; set; } = [];
 
     /// <summary>
-    /// Initialize a User with a unique Id and SecurityStamp and no other attributes
+    /// Initialize a User with a unique Id and SecurityStamp and no other attributes.
     /// </summary>
     public User() : base()
     {

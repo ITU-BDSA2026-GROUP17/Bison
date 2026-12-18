@@ -62,12 +62,12 @@ public sealed class Observation : Post, IEquatable<Observation>
     /// <summary>
     /// Locates the FileStream of the picture associated with this Observation.
     /// </summary>
-    /// <returns>null if no PicturePath, else the FileStream.</returns>
+    /// <returns>Null if no PicturePath, else the FileStream.</returns>
     public FileStream? GetPicture()
     {
         try
         {
-            return File.OpenRead(PicturePath!); // we will catch null expections anyway
+            return File.OpenRead(PicturePath!); // We will catch null exceptions anyway.
         }
         catch
         {

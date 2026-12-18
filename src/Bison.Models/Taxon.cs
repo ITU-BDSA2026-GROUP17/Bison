@@ -2,7 +2,7 @@ namespace Bison.Models;
 
 /// <summary>
 /// A taxon represents an animal. Has a super (parent) taxon, direct sub (child) taxons, and the following attributes:
-/// <br/> Id, DWC_TaxonId, and VernacularName
+/// <br/> Id, DWC_TaxonId, and VernacularName.
 /// </summary>
 #pragma warning disable CS0659 // Type overrides Object.Equals(object o) but does not override Object.GetHashCode()
 public sealed class Taxon : IEquatable<Taxon>
@@ -60,7 +60,7 @@ public sealed class Taxon : IEquatable<Taxon>
     /// Checks if this Taxon is a sub-taxon of another Taxon.
     /// </summary>
     /// <param name="ancestor">A Taxon to compare this Taxon to.</param>
-    /// <returns>True if this taxon is a sub-taxon or equal to the other Taxon</returns>
+    /// <returns>True if this taxon is a sub-taxon or equal to the other Taxon.</returns>
     public bool IsSubTaxon(Taxon ancestor)
     {
         return

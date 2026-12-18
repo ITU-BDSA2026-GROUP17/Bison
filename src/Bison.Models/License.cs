@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 
 /// <summary>
 /// Each license must have a name and description.
-/// <br/> All licenses are creative commons licenses as described here: https://creativecommons.org/share-your-work/use-remix/cc-licenses/
+/// <br/> All licenses are creative commons licenses as described here: https://creativecommons.org/share-your-work/use-remix/cc-licenses/.
 /// </summary>
 public enum License
 {
@@ -92,7 +92,7 @@ public static class LicenseExtensions
 /// Custom name attribute for the License enum.
 /// Designed based off of the Description attribute provided by System.ComponentModel.
 /// </summary>
-/// <param name="name">The name of the License</param> 
+/// <param name="name">The name of the License.</param> 
 [AttributeUsage(AttributeTargets.All)]
 public class NameAttribute(string name) : Attribute
 {
