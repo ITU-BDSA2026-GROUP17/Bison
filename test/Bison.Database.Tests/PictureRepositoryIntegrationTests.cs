@@ -49,7 +49,7 @@ public class PictureRepositoryIntegrationTests
         using var file = new FileStream(Path.Combine(rootDir, "pictures/heron.jpg"), FileMode.Open, FileAccess.Read);
         var settings = new PictureRepositorySettings
         {
-            PictureBasePath = baseTempPath,
+            BasePath = baseTempPath,
         };
         var options = Options.Create(settings);
         var repo = new PictureRepository(options);
@@ -81,7 +81,7 @@ public class PictureRepositoryIntegrationTests
         using var file = new FileStream(Path.Combine(rootDir, "pictures/heron.jpg"), FileMode.Open, FileAccess.Read);
         var settings = new PictureRepositorySettings
         {
-            PictureBasePath = baseTempPath,
+            BasePath = baseTempPath,
         };
         var options = Options.Create(settings);
         var repo = new PictureRepository(options);

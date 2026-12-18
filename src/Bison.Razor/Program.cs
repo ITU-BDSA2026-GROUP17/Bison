@@ -3,6 +3,7 @@ using Bison.Database.Services;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,30 @@ var logger = tempLoggerFactory.CreateLogger<Program>();
 // Add services to the container.
 logger.LogTrace("Adding Razor Pages");
 builder.Services.AddRazorPages();
+
+logger.LogTrace("Adding options");
+builder.Services
+    .AddOptions<PictureRepositorySettings>()
+    .Bind(builder.Configuration.GetSection(PictureRepositorySettings.ConfigurationSectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.PostConfigure<PictureRepositorySettings>(options =>
+    {
+        // if we are in dev, and basepath is has the special variable "%ROOT%" in it
+        // replace said variable with the directory that contains the solution file
+        if (
+            builder.Environment.IsDevelopment() &&
+            options.BasePath.Contains("%ROOT%")
+        )
+        {
+            var root = Environment.CurrentDirectory;
+            while (!File.Exists(Path.Combine(root, "Bison.sln")))
+            {
+                root = Path.GetDirectoryName(root)!;
+            }
+            options.BasePath = options.BasePath.Replace("%ROOT%", root);
+        }
+    });
 
 logger.LogTrace("Adding DbContext");
 builder.Services.AddDbContext<BisonDbContext>((options) =>
@@ -72,7 +97,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     logger.LogTrace("Getting DbContext to migrate and seed");
-    using var context = scope.ServiceProvider.GetService<BisonDbContext>()!;
+    using var context = scope.ServiceProvider.GetRequiredService<BisonDbContext>();
 
     logger.LogTrace("Will migrate any remaining migrations");
     context.Database.Migrate();
@@ -93,14 +118,19 @@ logger.LogTrace("Setting up HTTPS and static files");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
-// ensure PictureBasePath folder exists
-Directory.CreateDirectory(builder.Configuration["PictureBasePath"]!);
-
-app.UseStaticFiles(new StaticFileOptions
+using (var scope = app.Services.CreateScope())
 {
-    FileProvider = new PhysicalFileProvider(builder.Configuration["PictureBasePath"]!),
-    RequestPath = "/pictures"
-});
+    var settings = scope.ServiceProvider.GetRequiredService<IOptions<PictureRepositorySettings>>();
+
+    // ensure PictureBasePath folder exists
+    _ = Directory.CreateDirectory(settings.Value.BasePath);
+
+    _ = app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(settings.Value.BasePath),
+        RequestPath = "/pictures"
+    });
+}
 
 logger.LogTrace("Setting up HTTP routing");
 app.UseRouting();

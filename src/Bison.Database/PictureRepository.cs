@@ -1,14 +1,19 @@
+using System.ComponentModel.DataAnnotations;
+
 using Microsoft.Extensions.Options;
 
 namespace Bison.Database;
 
 public class PictureRepositorySettings()
 {
-    public required string PictureBasePath { get; set; }
+    public const string ConfigurationSectionName = "PictureRepositorySettings";
+
+    [Required]
+    public required string BasePath { get; set; }
 }
 public class PictureRepository(IOptions<PictureRepositorySettings> options) : IPictureRepository
 {
-    private readonly string _pictureBasePath = options.Value.PictureBasePath;
+    private readonly string _basePath = options.Value.BasePath;
 
     public async Task<string?> SavePhotoAsync(string fileName, Stream photoStream)
     {
@@ -16,8 +21,8 @@ public class PictureRepository(IOptions<PictureRepositorySettings> options) : IP
             .ToLowerInvariant()
             .Replace(".", string.Empty);
         var guid = Guid.NewGuid();
-        _ = Directory.CreateDirectory(_pictureBasePath);
-        var path = Path.Combine(_pictureBasePath, $"{guid}.{ext}");
+        _ = Directory.CreateDirectory(_basePath);
+        var path = Path.Combine(_basePath, $"{guid}.{ext}");
 
         await using var stream = File.Create(path);
         await photoStream.CopyToAsync(stream);
@@ -26,7 +31,7 @@ public class PictureRepository(IOptions<PictureRepositorySettings> options) : IP
 
     public bool DeletePhoto(string path)
     {
-        var finalPath = Path.Combine(_pictureBasePath, path);
+        var finalPath = Path.Combine(_basePath, path);
         if (!File.Exists(finalPath)) return false;
 
         File.Delete(finalPath);
