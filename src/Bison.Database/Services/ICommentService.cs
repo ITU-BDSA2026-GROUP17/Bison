@@ -58,8 +58,8 @@ public interface ICommentService
 /// Used to communicate a Comment to the webpage.
 /// </summary>
 /// <param name="Id">The Comment's id.</param>
-/// <param name="CreatedAt">When the Comment was created.</param>
-/// <param name="UpdatedAt">When the Comment was lasted changed.</param>
+/// <param name="CreatedAt">ISO 8601 datetime string representing when the Comment was created.</param>
+/// <param name="UpdatedAt">ISO 8601 datetime string representing when the Comment was last changed.</param>
 /// <param name="Edited">Whether the Comment has been edited.</param>
 /// <param name="ObservationId">The id of the Observation the Comment was written on.</param>
 /// <param name="Author">The UserDTO of the User who created the Comment.</param>

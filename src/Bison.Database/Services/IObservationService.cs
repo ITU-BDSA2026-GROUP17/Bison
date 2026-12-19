@@ -120,8 +120,8 @@ public interface IObservationService
 /// Used for communicating an Observation to the webpage.
 /// </summary>
 /// <param name="Id">The Observation's Id.</param>
-/// <param name="CreatedAt">When the Observation was created.</param>
-/// <param name="UpdatedAt">When the Observation was lasted changed.</param>
+/// <param name="CreatedAt">ISO 8601 datetime string representing when the Observation was created.</param>
+/// <param name="UpdatedAt">ISO 8601 datetime string representing when the Observation was last changed.</param>
 /// <param name="Edited">Whether the Observation has been edited.</param>
 /// <param name="Author">The UserDTO of the User who created the Observation.</param>
 /// <param name="Taxon">The Taxon identified in the Observation.</param>

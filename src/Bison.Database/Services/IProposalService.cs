@@ -62,8 +62,8 @@ public interface IProposalService
 /// Used to communicate a Proposal to the webpage.
 /// </summary>
 /// <param name="Id">The Proposal's id.</param>
-/// <param name="CreatedAt">When the Proposal was created.</param>
-/// <param name="UpdatedAt">When the Proposal was lasted changed.</param>
+/// <param name="CreatedAt">ISO 8601 datetime string representing when the Proposal was created.</param>
+/// <param name="UpdatedAt">ISO 8601 datetime string representing when the Proposal was last changed.</param>
 /// <param name="Edited">Whether the Proposal has been edited.</param>
 /// <param name="ObservationId">The id of the Observation the Proposal was written on.</param>
 /// <param name="Author">The UserDTO of the User who created the Proposal.</param>

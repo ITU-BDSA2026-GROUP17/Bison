@@ -2,7 +2,7 @@ namespace Bison.Database.Services;
 
 /// <summary>
 /// Service to handle pictures.
-/// <br/> Does not contain DeletePhotoAsync though it is possible to delete from the database.
+/// <br/> Deletion of photos is not supported on this service, please use the IPictureRepository for deletion.
 /// </summary>
 public interface IPictureService
 {
