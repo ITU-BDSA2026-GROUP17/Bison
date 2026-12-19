@@ -12,7 +12,6 @@ public class CommentService(IDatabaseRepository databaseRepository) : ICommentSe
     /// </summary>
     private readonly IDatabaseRepository _repository = databaseRepository;
 
-
     /// <summary>
     /// Get all the Comments for an Observation.
     /// </summary>

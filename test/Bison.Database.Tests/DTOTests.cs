@@ -387,7 +387,7 @@ public class DTOTests
         catch (ArgumentException e)
         {
             e.ParamName.Should().Be("post");
-            e.Message.Should().Be("Invalid subPost given (Parameter 'post')");
+            e.Message.Should().Be("Invalid SubPost given (Parameter 'post')");
         }
     }
 
