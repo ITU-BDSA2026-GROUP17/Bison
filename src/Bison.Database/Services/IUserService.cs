@@ -24,9 +24,9 @@ public interface IUserService
     /// <summary>
     /// Create a User with the given parameters. 
     /// </summary>
-    /// <param name="username">The username of the user.</param>
-    /// <param name="email">The email of the user.</param>
-    /// <param name="name">The display name of the user.</param>
+    /// <param name="username">The username of the User.</param>
+    /// <param name="email">The email of the User.</param>
+    /// <param name="name">The display name of the User.</param>
     /// <returns>The UserDTO of the created User.</returns>
     public Task<UserDTO> CreateUserAsync(string username, string email, string name);
 

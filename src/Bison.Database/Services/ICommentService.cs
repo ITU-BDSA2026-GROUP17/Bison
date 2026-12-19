@@ -11,6 +11,8 @@ public interface ICommentService
     /// Get all the Comments for an Observation.
     /// </summary>
     /// <param name="observationId">The id of the Observation.</param>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>List of CommentDTOs for the Observation.</returns>
     public Task<List<CommentDTO>> GetCommentsByObservationIdAsync(int observationId, int? limit = null, int? skip = null);
     /// <summary>

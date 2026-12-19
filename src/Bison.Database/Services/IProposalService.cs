@@ -11,7 +11,9 @@ public interface IProposalService
     /// Get all the Proposals for an Observation.
     /// </summary>
     /// <param name="observationId">The id of the Observation.</param>
-    /// <returns>List of ProposalDTOs for the Observation</returns>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
+    /// <returns>List of Proposals for the Observation as ProposalDTOs.</returns>
     public Task<List<ProposalDTO>> GetProposalsByObservationIdAsync(int observationId, int? limit = null, int? skip = null);
     /// <summary>
     /// Create a Proposal with the given parameters.
@@ -35,7 +37,7 @@ public interface IProposalService
     /// Turn a Proposal into a ProposalDTO.
     /// </summary>
     /// <param name="proposal">A Proposal.</param>
-    /// <returns>The ProposalDTO./returns>
+    /// <returns>The ProposalDTO.</returns>
     public static ProposalDTO ToProposalDTO(Proposal proposal)
     {
         return new ProposalDTO(
@@ -67,5 +69,6 @@ public interface IProposalService
 /// <param name="Edited">Whether the Proposal has been edited.</param>
 /// <param name="ObservationId">The id of the Observation the Proposal was written on.</param>
 /// <param name="Author">The UserDTO of the User who created the Proposal.</param>
+/// <param name="Taxon">The TaxonDTO of the Taxon identified in the Proposal.</param>
 /// <param name="Text">The text content of the Proposal.</param>
 public record ProposalDTO(int Id, string CreatedAt, string UpdatedAt, bool Edited, int ObservationId, UserDTO Author, TaxonDTO Taxon, string Text);

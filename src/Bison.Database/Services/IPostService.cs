@@ -3,14 +3,14 @@ namespace Bison.Database.Services;
 using Bison.Models;
 
 /// <summary>
-/// Service to handle posts.
+/// Service to handle Posts.
 /// </summary>
 public interface IPostService
 {
     /// <summary>
-    /// Get a post with the provided id.
+    /// Get a Post with the provided id.
     /// </summary>
-    /// <param name="id">The id of the post.</param>
+    /// <param name="id">The id of the Post.</param>
     /// <returns>The Post as a DTO.</returns>
     public Task<PostDTO?> GetPostAsync(int id);
 
@@ -54,7 +54,7 @@ public interface IPostService
     /// Turn a PostDTO into a Post.
     /// </summary>
     /// <param name="postDTO">A PostDTO.</param>
-    /// <returns></returns>
+    /// <returns>The Post.</returns>
     public Task<Post?> ToPostAsync(PostDTO postDTO);
 }
 /// <summary>

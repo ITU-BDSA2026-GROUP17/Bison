@@ -14,7 +14,7 @@ public interface ITaxonService
     /// <returns>The TaxonDTO of the Taxon.</returns>
     public Task<TaxonDTO?> GetTaxonByIdAsync(string taxonId);
     /// <summary>
-    /// Get the Taxon with the provided plain or common name.
+    /// Get the Taxon that has the provided plain or common name.
     /// </summary>
     /// <param name="vernacularName">The plain or common name of the taxon.</param>
     /// <returns>The TaxonDTO of the Taxon.</returns>
@@ -22,6 +22,8 @@ public interface ITaxonService
     /// <summary>
     /// Get all taxons.
     /// </summary>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>List of the TaxonDTOs of every Taxon.</returns>
     public Task<List<TaxonDTO>> GetTaxonsAsync(int? limit = null, int? skip = null);
 
@@ -41,7 +43,7 @@ public interface ITaxonService
     /// <summary>
     /// Turn a TaxonDTO into a Taxon.
     /// </summary>
-    /// <param name="taxonDto">A TaxonDTO</param>
+    /// <param name="taxonDTO">A TaxonDTO</param>
     /// <returns>The Taxon.</returns>
     public Task<Taxon?> ToTaxonAsync(TaxonDTO taxonDTO);
 }

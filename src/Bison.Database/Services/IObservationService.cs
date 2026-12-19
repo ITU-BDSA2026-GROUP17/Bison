@@ -13,10 +13,13 @@ public interface IObservationService
     /// <param name="id">The id of the observation to be returned.</param>
     /// <returns>The Observation as an ObservationDTO.</returns>
     public Task<ObservationDTO?> GetObservationByIdAsync(int id);
+    /// <returns></returns>
     /// <summary>
     /// Get a List of Observations made by the author with the provided id.
     /// </summary>
     /// <param name="userId">The id of the author of the Observation.</param>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>List of all Observations made by the author as ObservationDTOs.</returns>
     public Task<List<ObservationDTO>> GetObservationsByUserAsync(string userId, int? limit = null, int? skip = null);
     /// <summary>
@@ -24,11 +27,15 @@ public interface IObservationService
     /// <br/> Grabs all Observations with the given taxon and all its sub-taxons.
     /// </summary>
     /// <param name="taxonId">The taxon the Observations should be filtered by.</param>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>List of ObservationDTOs with the given taxon and its sub-taxons.</returns>
     public Task<List<ObservationDTO>> GetObservationsByTaxonAsync(string taxonId, int? limit = null, int? skip = null);
     /// <summary>
     /// Gets every Observation.
     /// </summary>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>A List of every Observation made.</returns>
     public Task<List<ObservationDTO>> GetObservationsAsync(int? limit = null, int? skip = null);
     /// <summary>
@@ -54,7 +61,9 @@ public interface IObservationService
     /// Get all Comments and Proposals of an Observation.
     /// </summary>
     /// <param name="id">The id of the Observation.</param>
-    /// <returns>A List of all Comments and Proposals belonging to the given Observation as DTOs.</returns>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
+    /// <returns>A List of all Comments and Proposals belonging to the given Observation as SubPostDTOs.</returns>
     public Task<List<SubPostDTO>> GetSubPostsAsync(int id, int? limit = null, int? skip = null);
 
     /// <summary>
@@ -126,7 +135,7 @@ public interface IObservationService
 /// <param name="Author">The UserDTO of the User who created the Observation.</param>
 /// <param name="Taxon">The Taxon identified in the Observation.</param>
 /// <param name="Description">The text content of the Observation.</param>
-///  <param name="PicturePath">Where the observation's picture is stored in the database if applicable.</param>
+/// <param name="PicturePath">Where the observation's picture is stored in the database if applicable.</param>
 /// <param name="License">The license the author gave the picture. Must match null status of the picturePath.</param>
 public record ObservationDTO(int Id, string CreatedAt, string UpdatedAt, bool Edited, UserDTO Author, TaxonDTO Taxon, string Description, string? PicturePath = null, License? License = null);
 

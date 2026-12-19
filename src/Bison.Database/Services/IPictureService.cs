@@ -10,6 +10,7 @@ public interface IPictureService
     /// Save a given photo to the database.
     /// </summary>
     /// <param name="fileName">The name of the file.</param>
+    /// <param name="photoStream">The stream of the photo.</param>
     /// <returns>The path of where the photo is stored.</returns>
     public Task<string?> SavePhotoAsync(string fileName, Stream photoStream);
 }

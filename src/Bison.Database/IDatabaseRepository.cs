@@ -36,6 +36,8 @@ public interface IDatabaseRepository
     /// <summary>
     /// Get all taxons.
     /// </summary>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>List of every Taxon.</returns>
     public Task<List<Taxon>> GetTaxons(int? limit = null, int? skip = null);
 
@@ -56,9 +58,9 @@ public interface IDatabaseRepository
     /// <summary>
     /// Get the User with the given username.
     /// </summary>
-    /// <param name="name">The user's username.</param>
+    /// <param name="username">The user's username.</param>
     /// <returns>The User.</returns>
-    public Task<User?> GetUserByUserName(string name);
+    public Task<User?> GetUserByUserName(string username);
     /// <summary>
     /// Get the data of a User.
     /// </summary>
@@ -83,27 +85,31 @@ public interface IDatabaseRepository
     /// <summary>
     /// Get an Observation by its id.
     /// </summary>
-    /// <param name="id">The id of the observation to be returned.</param>
+    /// <param name="id">The id of the Observation to be returned.</param>
     /// <returns>The Observation.</returns>
     public Task<Observation?> GetObservation(int id);
     /// <summary>
     /// Gets every Observation.
     /// </summary>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>A List of every Observation made.</returns>
     public Task<List<Observation>> GetObservations(int? limit = null, int? skip = null);
     /// <summary>
     /// Get a List of Observations based on the author's id.
     /// </summary>
     /// <param name="userId">The id of the author (User) of the Observation.</param>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>List of all Observations made by the author.</returns>
     public Task<List<Observation>> GetObservationsByUser(string userId, int? limit = null, int? skip = null);
     /// <summary>
     /// Creates an Observation with the given parameters.
     /// </summary>
     /// <param name="userId">The id of the Observation's author.</param>
-    /// <param name="taxonId">The id of the taxon the observation identifies.</param>
-    /// <param name="observation">The text content of the observation.</param>
-    /// <param name="picturePath">Where the observation's picture is stored in the database if applicable.</param>
+    /// <param name="taxonId">The DWC id of the Taxon the Observation identifies.</param>
+    /// <param name="observation">The text content of the Observation.</param>
+    /// <param name="picturePath">Where the Observation's picture is stored in the database if applicable.</param>
     /// <param name="license">The license the author gave the picture. Must match null status of the picturePath.</param>
     /// <returns>The created Observation.</returns>
     public Task<Observation> CreateObservation(string userId, string taxonId, string observation, string? picturePath = null, License? license = null);
@@ -119,14 +125,18 @@ public interface IDatabaseRepository
     /// <summary>
     /// Get all Comments and Proposals of an Observation.
     /// </summary>
-    /// <param name="id">The id of the Observation.</param>
+    /// <param name="observationId">The id of the Observation.</param>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>A List of all Comments and Proposals belonging to the given Observation as Posts.</returns>
-    public Task<List<Post>> GetSubPostsForObservation(int id, int? limit = null, int? skip = null);
+    public Task<List<Post>> GetSubPostsForObservation(int observationId, int? limit = null, int? skip = null);
 
     /// <summary>
     /// Get all the Comments for an Observation.
     /// </summary>
     /// <param name="observationId">The id of the Observation.</param>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>List of Comments for the Observation.</returns>
     public Task<List<Comment>> GetCommentsForObservation(int observationId, int? limit = null, int? skip = null);
     /// <summary>
@@ -148,6 +158,8 @@ public interface IDatabaseRepository
     /// Get all the Proposals for an Observation.
     /// </summary>
     /// <param name="observationId">The id of the Observation.</param>
+    /// <param name="limit">The maximum number of results on a page.</param>
+    /// <param name="skip">The number of results to ignore.</param>
     /// <returns>List of Proposals for the Observation.</returns>
     public Task<List<Proposal>> GetProposalsForObservation(int observationId, int? limit = null, int? skip = null);
     /// <summary>
@@ -173,8 +185,11 @@ public interface IDatabaseRepository
 /// </summary>
 public enum PostType
 {
+    /// <exclude/>
     Observation,
+    /// <exclude/>
     Comment,
+    /// <exclude/>
     Proposal
 }
 
