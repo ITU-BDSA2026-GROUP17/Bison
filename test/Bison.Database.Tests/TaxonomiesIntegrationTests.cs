@@ -24,13 +24,13 @@ public class TaxonomiesIntegrationTest
         {
             // Act
             Console.WriteLine(item.ToString());
-            var taxon = await db.GetTaxonById(item.Item1);
+            var taxon = await db.GetTaxonByIdAsync(item.Item1);
             // Assert
             taxon.Should().NotBeNull();
             taxon.VernacularName.Should().Be(item.Item2);
 
             // Act
-            var taxon2 = await db.GetTaxonByVernacularName(item.Item2);
+            var taxon2 = await db.GetTaxonByVernacularNameAsync(item.Item2);
             // Assert
             taxon2.Should().NotBeNull();
             taxon2.DwCId.Should().Be(item.Item1);
@@ -59,8 +59,8 @@ public class TaxonomiesIntegrationTest
         {
             // Act
             Console.WriteLine(str);
-            var taxon1 = await db.GetTaxonById(str);
-            var taxon2 = await db.GetTaxonByVernacularName(str);
+            var taxon1 = await db.GetTaxonByIdAsync(str);
+            var taxon2 = await db.GetTaxonByVernacularNameAsync(str);
             // Assert
             taxon1.Should().BeNull();
             taxon2.Should().BeNull();
@@ -86,7 +86,7 @@ public class TaxonomiesIntegrationTest
         {
             // Act
             Console.WriteLine(item.ToString());
-            var taxon = await db.GetTaxonById(item.Item1);
+            var taxon = await db.GetTaxonByIdAsync(item.Item1);
             // Assert
             taxon.Should().NotBeNull();
             taxon.ParentId.Should().NotBeNull();
@@ -94,7 +94,7 @@ public class TaxonomiesIntegrationTest
         }
 
         // Act
-        var aarefodede = await db.GetTaxonById("MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea");
+        var aarefodede = await db.GetTaxonByIdAsync("MSTSNM:Arter:3e4e67e4-f785-ea11-aa77-501ac539d1ea");
         // Assert
         aarefodede.Should().NotBeNull();
         aarefodede.ParentId.Should().BeNull();
@@ -118,7 +118,7 @@ public class TaxonomiesIntegrationTest
         foreach (var parent in list)
         {
             // Act
-            var taxon = await db.ToTaxonAsync(await db.GetTaxonById(parent.Item1));
+            var taxon = await db.ToTaxonAsync(await db.GetTaxonByIdAsync(parent.Item1));
             // Assert
             taxon.Should().NotBeNull();
             taxon.Children.Count.Should().Be(parent.Item2);

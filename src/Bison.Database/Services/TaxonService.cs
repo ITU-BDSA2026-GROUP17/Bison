@@ -18,7 +18,7 @@ public class TaxonService(IDatabaseRepository databaseRepository) : ITaxonServic
     /// </summary>
     /// <param name="taxonId">DWC_Id of the taxon.</param>
     /// <returns>The TaxonDTO of the Taxon.</returns>
-    public async Task<TaxonDTO?> GetTaxonById(string taxonId)
+    public async Task<TaxonDTO?> GetTaxonByIdAsync(string taxonId)
     {
         var taxon = await _repository.GetTaxonByDWCId(taxonId);
         return taxon is not null ? ITaxonService.ToTaxonDTO(taxon) : null;
@@ -29,7 +29,7 @@ public class TaxonService(IDatabaseRepository databaseRepository) : ITaxonServic
     /// </summary>
     /// <param name="vernacularName">The plain or common name of the taxon.</param>
     /// <returns>The TaxonDTO of the Taxon.</returns>
-    public async Task<TaxonDTO?> GetTaxonByVernacularName(string vernacularName)
+    public async Task<TaxonDTO?> GetTaxonByVernacularNameAsync(string vernacularName)
     {
         if (vernacularName is null)
         {

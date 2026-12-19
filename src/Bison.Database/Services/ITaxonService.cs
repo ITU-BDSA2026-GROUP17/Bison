@@ -8,17 +8,17 @@ namespace Bison.Database.Services;
 public interface ITaxonService
 {
     /// <summary>
-    /// Get the Taxon related to the provided id.
+    /// Get the Taxon that has the provided DWC id.
     /// </summary>
-    /// <param name="taxonId">DWC_Id of the taxon.</param>
+    /// <param name="taxonId">DWC id of the taxon.</param>
     /// <returns>The TaxonDTO of the Taxon.</returns>
-    public Task<TaxonDTO?> GetTaxonById(string taxonId);
+    public Task<TaxonDTO?> GetTaxonByIdAsync(string taxonId);
     /// <summary>
     /// Get the Taxon with the provided plain or common name.
     /// </summary>
     /// <param name="vernacularName">The plain or common name of the taxon.</param>
     /// <returns>The TaxonDTO of the Taxon.</returns>
-    public Task<TaxonDTO?> GetTaxonByVernacularName(string vernacularName);
+    public Task<TaxonDTO?> GetTaxonByVernacularNameAsync(string vernacularName);
     /// <summary>
     /// Get all taxons.
     /// </summary>
