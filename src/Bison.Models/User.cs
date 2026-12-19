@@ -11,7 +11,7 @@ namespace Bison.Models;
 public sealed class User : IdentityUser
 {
     /// <summary>
-    /// The User's display name
+    /// The User's display name.
     /// </summary>
     public required string Name { get; set; }
 
