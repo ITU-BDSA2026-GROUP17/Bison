@@ -17,7 +17,9 @@ public class PictureRepositorySettings()
     [Required]
     public required string BasePath { get; set; }
 }
-/// <inheritdoc cref="IPictureRepository"/>
+/// <summary>
+/// Handles adding photos to the database.
+/// </summary>
 /// <param name="options">Provides the base path for the pictures' paths.</param>
 public class PictureRepository(IOptions<PictureRepositorySettings> options) : IPictureRepository
 {

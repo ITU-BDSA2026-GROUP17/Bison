@@ -6,7 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bison.Database;
 
-/// <inheritdoc cref="IDatabaseRepository"/>
+/// <summary>
+/// Handles interactions with the database.
+/// </summary>
 public class DatabaseRepository(
     BisonDbContext dbContext,
     IPictureRepository? pictureRepository = null,

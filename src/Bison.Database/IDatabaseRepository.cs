@@ -5,7 +5,7 @@ using Bison.Models;
 namespace Bison.Database;
 
 /// <summary>
-/// Handles interactions with the database.
+/// Provides the base for a Service to handle Users.
 /// </summary>
 public interface IDatabaseRepository
 {
@@ -28,7 +28,7 @@ public interface IDatabaseRepository
     /// <returns>The taxon.</returns>
     public Task<Taxon?> GetTaxonByNumericId(int taxonId);
     /// <summary>
-    /// Get the Taxon with the provided plain or common name.
+    /// Get the Taxon with the provided plain or common name (vernacular name).
     /// </summary>
     /// <param name="vernacularName">The plain or common name of the Taxon.</param>
     /// <returns>The Taxon.</returns>
@@ -72,7 +72,7 @@ public interface IDatabaseRepository
     /// </summary>
     /// <param name="userId">The id of the user to be deleted.</param>
     /// <param name="keepPosts">Whether or not the User's posts' content should still be kept.</param>
-    /// <returns>True if the deletion was successful.</returns>
+    /// <returns>True, if the deletion was successful. False, otherwise.</returns>
     public Task<bool> DeleteUserData(string userId, bool keepPosts);
 
     /// <summary>

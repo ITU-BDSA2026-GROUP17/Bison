@@ -3,7 +3,7 @@ using Bison.Models;
 namespace Bison.Database.Services;
 
 /// <summary>
-/// Service to handle Taxons.
+/// Provides the base for a Service to handle Taxons.
 /// </summary>
 public interface ITaxonService
 {
@@ -53,5 +53,5 @@ public interface ITaxonService
 /// </summary>
 /// <param name="DwCId">The id of the Taxon.</param>
 /// <param name="VernacularName">The plain or common name of the Taxon.</param>
-/// <param name="ParentId">The super-taxon of the Taxon.</param>
+/// <param name="ParentId">The id of the Taxon's super-taxon.</param>
 public record TaxonDTO(string DwCId, string? VernacularName, string? ParentId);

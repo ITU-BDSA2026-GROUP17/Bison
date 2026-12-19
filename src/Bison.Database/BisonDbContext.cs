@@ -9,7 +9,7 @@ namespace Bison.Database;
 /// <summary>
 /// Used for setting the basic set up of the database and saving any changes made to the database.
 /// </summary>
-/// <param name="options"></param>
+/// <param name="options">The options to be used by this DbContext.</param>
 public class BisonDbContext(DbContextOptions<BisonDbContext> options) : IdentityDbContext<User>(options)
 {
     /// <exclude />

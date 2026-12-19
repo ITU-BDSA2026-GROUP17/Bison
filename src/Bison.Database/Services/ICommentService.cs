@@ -3,7 +3,7 @@ namespace Bison.Database.Services;
 using Bison.Models;
 
 /// <summary>
-/// Service to handle Comments.
+/// Provides the base for a Service to handle Comments.
 /// </summary>
 public interface ICommentService
 {

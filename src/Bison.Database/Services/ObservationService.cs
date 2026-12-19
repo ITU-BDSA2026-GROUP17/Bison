@@ -4,7 +4,9 @@ using Bison.Verified.Services;
 
 namespace Bison.Database.Services;
 
-/// <inheritdoc cref="IObservationService"/>
+/// <summary>
+/// Service to handle Observations.
+/// </summary>
 public class ObservationService(IDatabaseRepository databaseRepository) : IObservationService
 {
     /// <summary>

@@ -5,7 +5,7 @@ using System.Net.Mail;
 using Bison.Models;
 
 /// <summary>
-/// Service to handle Users.
+/// Provides the base for a Service to handle Users.
 /// </summary>
 public interface IUserService
 {
@@ -41,14 +41,14 @@ public interface IUserService
     /// </summary>
     /// <param name="userId">The id of the user to be deleted.</param>
     /// <param name="keepPosts">Whether or not the User's posts' content should still be kept.</param>
-    /// <returns>True if the deletion was successful.</returns>
+    /// <returns>True, if the deletion was successful. False, otherwise.</returns>
     public Task<bool> DeleteUserDataAsync(string userId, bool keepPosts);
 
     /// <summary>
     /// Tests whether a given email is valid.
     /// </summary>
     /// <param name="email">The email to be checked.</param>
-    /// <returns>True if the email is valid.</returns>
+    /// <returns>True, if the email is valid. False, otherwise.</returns>
     public static bool IsValidEmail(string? email)
     {
         if (email is null) return false;

@@ -2,7 +2,9 @@ using Bison.Models;
 
 namespace Bison.Database.Services;
 
-/// <inheritdoc cref="IProposalService"/>
+/// <summary>
+/// Service to handle Proposals.
+/// </summary>
 public class ProposalService(IDatabaseRepository databaseRepository) : IProposalService
 {
     /// <summary>

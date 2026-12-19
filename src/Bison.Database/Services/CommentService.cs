@@ -2,7 +2,10 @@ using Bison.Models;
 
 namespace Bison.Database.Services;
 
-/// <inheritdoc cref="ICommentService"/>
+/// <summary>
+/// Service to handle Comments.
+/// </summary>
+/// <param name="databaseRepository"></param>
 public class CommentService(IDatabaseRepository databaseRepository) : ICommentService
 {
     /// <summary>

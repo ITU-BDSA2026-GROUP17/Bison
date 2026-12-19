@@ -3,7 +3,7 @@ using Bison.Models;
 namespace Bison.Database.Services;
 
 /// <summary>
-/// Service to handle Proposals.
+/// Provides the base for a Service to handle Proposals.
 /// </summary>
 public interface IProposalService
 {

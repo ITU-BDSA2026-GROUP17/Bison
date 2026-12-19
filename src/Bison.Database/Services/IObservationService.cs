@@ -3,7 +3,7 @@ using Bison.Models;
 namespace Bison.Database.Services;
 
 /// <summary>
-/// Service to handle Observations.
+/// Provides the base for a Service to handle Observations.
 /// </summary>
 public interface IObservationService
 {
@@ -89,7 +89,7 @@ public interface IObservationService
     /// Turn a Comment or Proposal into a SubPostDTO.
     /// </summary>
     /// <param name="post">The SubPost. <br/>Must be a Comment or Proposal.</param>
-    /// <returns>The SubPost.</returns>
+    /// <returns>The SubPostDTO.</returns>
     /// <exception cref="ArgumentException">Throws when a non Comment or Proposal Post was given.</exception>
     public static SubPostDTO ToSubPostDTO(Post post)
     {

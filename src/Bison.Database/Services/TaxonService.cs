@@ -3,7 +3,9 @@ using Bison.Models;
 
 namespace Bison.Database.Services;
 
-/// <inheritdoc cref="ITaxonService"/>
+/// <summary>
+/// Service to handle Taxons.
+/// </summary>
 public class TaxonService(IDatabaseRepository databaseRepository) : ITaxonService
 {
     /// <summary>

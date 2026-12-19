@@ -1,6 +1,9 @@
 namespace Bison.Database.Services;
 
-/// <inheritdoc cref="IPictureService"/>
+/// <summary>
+/// Service to handle pictures.
+/// <br/> Deletion of photos is not supported on this service, please use the IPictureRepository for deletion.
+/// </summary>
 public class PictureService(IPictureRepository repository) : IPictureService
 {
     /// <summary>

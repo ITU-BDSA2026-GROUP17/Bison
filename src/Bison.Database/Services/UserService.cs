@@ -5,7 +5,9 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Database.Services;
 
-/// <inheritdoc cref="IUserService"/>
+/// <summary>
+/// Service to handle Users.
+/// </summary>
 public class UserService(IDatabaseRepository databaseRepository, UserManager<User>? userManager) : IUserService
 {
     /// <summary>

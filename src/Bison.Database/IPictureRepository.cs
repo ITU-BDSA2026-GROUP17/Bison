@@ -1,7 +1,7 @@
 namespace Bison.Database;
 
 /// <summary>
-/// Handles adding photos to the database.
+/// Provides the base for a handling adding photos to the database.
 /// </summary>
 public interface IPictureRepository
 {
@@ -17,6 +17,6 @@ public interface IPictureRepository
     /// Delete a given photo.
     /// </summary>
     /// <param name="path">Where the photo is stored.</param>
-    /// <returns>True if the deletion was successful.</returns>
+    /// <returns>True, if the deletion was successful. False, otherwise.</returns>
     public bool DeletePhoto(string path);
 }
