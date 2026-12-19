@@ -11,13 +11,13 @@ public interface IObservationService
     /// Get an Observation by its id.
     /// </summary>
     /// <param name="id">The id of the observation to be returned.</param>
-    /// <returns>The observation</returns>
+    /// <returns>The Observation as an ObservationDTO.</returns>
     public Task<ObservationDTO?> GetObservationByIdAsync(int id);
     /// <summary>
-    /// Get a List of ObservationDTOs based on the author's id.
+    /// Get a List of Observations made by the author with the provided id.
     /// </summary>
     /// <param name="userId">The id of the author of the Observation.</param>
-    /// <returns>List of ObservationDTOs made by the author.</returns>
+    /// <returns>List of all Observations made by the author as ObservationDTOs.</returns>
     public Task<List<ObservationDTO>> GetObservationsByUserAsync(string userId, int? limit = null, int? skip = null);
     /// <summary>
     /// Get a List of ObservationDTOs based on the taxon they use.
@@ -42,9 +42,9 @@ public interface IObservationService
     /// <returns>An ObservationDTO of the created Observation.</returns>
     public Task<ObservationDTO> CreateObservationAsync(string userId, string taxonId, string description, string? picturePath = null, License? license = null);
     /// <summary>
-    /// Edits an Observation by changing any og the given parameters.
+    /// Edits an Observation by changing any of the given parameters.
     /// </summary>
-    /// <param name="obsId">The id of the Observation to be changed.</param>
+    /// <param name="obsId">The id of the Observation to be edited.</param>
     /// <param name="newTaxonId">The new taxon. Must not be changed if null.</param>
     /// <param name="newDescription">The new description. Must not be changed if null.</param>
     /// <param name="newPicturePath">The new picturePath. Must not be changed if null.</param>
@@ -54,7 +54,7 @@ public interface IObservationService
     /// Get all Comments and Proposals of an Observation.
     /// </summary>
     /// <param name="id">The id of the Observation.</param>
-    /// <returns>A List of all Comments and Proposals belonging to the given Observation as DTOs</returns>
+    /// <returns>A List of all Comments and Proposals belonging to the given Observation as DTOs.</returns>
     public Task<List<SubPostDTO>> GetSubPostsAsync(int id, int? limit = null, int? skip = null);
 
     /// <summary>
@@ -100,7 +100,7 @@ public interface IObservationService
                 IProposalService.ToProposalDTO(proposal)
             );
         }
-        throw new ArgumentException("Invalid subpost given", nameof(post));
+        throw new ArgumentException("Invalid SubPost given", nameof(post));
     }
     /// <summary>
     /// Turns an ObservationDTO into an Observation.

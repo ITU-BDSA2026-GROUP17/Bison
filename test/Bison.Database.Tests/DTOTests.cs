@@ -349,7 +349,7 @@ public class DTOTests
         var repo = new DatabaseRepository(dbOptions.BisonDbContext);
         var db = new ObservationService(repo);
 
-        var postList = await repo.GetSubpostsForObservation(3);
+        var postList = await repo.GetSubPostsForObservation(3);
         var post = postList[0];
 
         //Act
@@ -387,7 +387,7 @@ public class DTOTests
         catch (ArgumentException e)
         {
             e.ParamName.Should().Be("post");
-            e.Message.Should().Be("Invalid subpost given (Parameter 'post')");
+            e.Message.Should().Be("Invalid subPost given (Parameter 'post')");
         }
     }
 

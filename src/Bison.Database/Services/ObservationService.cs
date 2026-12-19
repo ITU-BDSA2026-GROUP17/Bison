@@ -76,9 +76,9 @@ public class ObservationService(IDatabaseRepository databaseRepository) : IObser
         return IObservationService.ToObservationDTO(obs);
     }
     /// <summary>
-    /// Edits an Observation by changing any og the given parameters.
+    /// Edits an Observation by changing any of the given parameters.
     /// </summary>
-    /// <param name="obsId">The id of the Observation to be changed.</param>
+    /// <param name="obsId">The id of the Observation to be edited.</param>
     /// <param name="newTaxonId">The new taxon. Must not be changed if null.</param>
     /// <param name="newDescription">The new description. Must not be changed if null.</param>
     /// <param name="newPicturePath">The new picturePath. Must not be changed if null.</param>
@@ -93,9 +93,10 @@ public class ObservationService(IDatabaseRepository databaseRepository) : IObser
     /// Get all Comments and Proposals of an Observation.
     /// </summary>
     /// <param name="id">The id of the Observation.</param>
+    /// <returns>A List of all Comments and Proposals belonging to the given Observation.</returns>
     public async Task<List<SubPostDTO>> GetSubPostsAsync(int id, int? limit = null, int? skip = null)
     {
-        var obs = await _repository.GetSubpostsForObservation(id, limit, skip);
+        var obs = await _repository.GetSubPostsForObservation(id, limit, skip);
         return [.. obs.Select(IObservationService.ToSubPostDTO)];
     }
 

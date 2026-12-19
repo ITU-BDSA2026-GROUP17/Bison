@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Bison.Razor.Pages;
 
-public class CreateSubpostInputModel
+public class CreateSubPostInputModel
 {
     [Required]
     [StringLength(
@@ -50,10 +50,10 @@ public partial class ObservationModel(
     public string? ForwardUrl;
     public ObservationDTO? Observation { get; set; }
     public List<SelectListItem> Taxons { get; set; } = [];
-    public List<SubPostDTO> Subposts { get; set; } = [];
+    public List<SubPostDTO> SubPosts { get; set; } = [];
 
     [BindProperty]
-    public CreateSubpostInputModel Input { get; set; } = default!;
+    public CreateSubPostInputModel Input { get; set; } = default!;
 
     public async Task<ActionResult> OnGet([FromRoute] int id, [FromQuery] int page)
     {
@@ -75,13 +75,13 @@ public partial class ObservationModel(
             BackwardUrl = $"/?page={page - 1}";
         }
 
-        Subposts = await _observationService.GetSubPostsAsync(
+        SubPosts = await _observationService.GetSubPostsAsync(
             id,
             PublicModel.PAGE_SIZE,
             (page - 1) * PublicModel.PAGE_SIZE
         );
 
-        if (Subposts.Count == PublicModel.PAGE_SIZE)
+        if (SubPosts.Count == PublicModel.PAGE_SIZE)
         {
             ForwardUrl = $"/?page={page + 1}";
         }
@@ -103,7 +103,7 @@ public partial class ObservationModel(
 
         BisonLogger.LogIsValidModel(_logger);
 
-        var taxon = await _taxonService.GetTaxonById(Input.TaxonId ?? "N/A");
+        var taxon = await _taxonService.GetTaxonByIdAsync(Input.TaxonId ?? "N/A");
         if (taxon is not null)
         {
             // valid taxon => create proposal
