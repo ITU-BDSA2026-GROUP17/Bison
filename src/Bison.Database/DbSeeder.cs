@@ -7,6 +7,10 @@ using Bison.Models;
 /// </summary>
 public static class DbSeeder
 {
+    /// <summary>
+    /// Fills database with taxons and posts.
+    /// </summary>
+    /// <param name="bisonContext">Used to add taxons and posts to database and save changes.</param>
     public static void SeedDatabase(BisonDbContext bisonContext)
     {
         if (!(bisonContext.Users.Any() && bisonContext.Posts.Any()))

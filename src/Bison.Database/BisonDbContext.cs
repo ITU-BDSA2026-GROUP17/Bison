@@ -12,9 +12,12 @@ namespace Bison.Database;
 /// <param name="options"></param>
 public class BisonDbContext(DbContextOptions<BisonDbContext> options) : IdentityDbContext<User>(options)
 {
+    /// <exclude />
     public DbSet<Taxon> Taxons { get; set; }
+    /// <exclude />
     public DbSet<Post> Posts { get; set; }
 
+    /// <exclude />
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -34,6 +37,7 @@ public class BisonDbContext(DbContextOptions<BisonDbContext> options) : Identity
 #pragma warning restore IDE0058
     }
 
+    /// <exclude />
     public async Task<int> SaveChangesAsync()
     {
         var selectedEntityList = ChangeTracker.Entries()
@@ -56,8 +60,10 @@ public class BisonDbContext(DbContextOptions<BisonDbContext> options) : Identity
     }
 }
 
+/// <exclude />
 internal class BisonContextFactory : IDesignTimeDbContextFactory<BisonDbContext>
 {
+    /// <exclude />
     public BisonDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder =
