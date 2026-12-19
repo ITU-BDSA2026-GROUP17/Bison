@@ -10,15 +10,15 @@ namespace Bison.Database;
 /// </summary>
 public class PictureRepositorySettings()
 {
+    /// <exclude/>
     public const string ConfigurationSectionName = "PictureRepositorySettings";
 
+    /// <exclude/>
     [Required]
     public required string BasePath { get; set; }
 }
-/// <summary>
-/// Handles adding photos to the database.
-/// </summary>
-/// <param name="options">Provides the base path for the pictures' paths</param>
+/// <inheritdoc cref="IPictureRepository"/>
+/// <param name="options">Provides the base path for the pictures' paths.</param>
 public class PictureRepository(IOptions<PictureRepositorySettings> options) : IPictureRepository
 {
     /// <summary>
@@ -26,11 +26,7 @@ public class PictureRepository(IOptions<PictureRepositorySettings> options) : IP
     /// </summary>
     private readonly string _basePath = options.Value.BasePath;
 
-    /// <summary>
-    /// Save a given photo to the database.
-    /// </summary>
-    /// <param name="fileName">The name of the file.</param>
-    /// <returns>The path of where the photo is stored.</returns>
+    /// <inheritdoc/>
     public async Task<string?> SavePhotoAsync(string fileName, Stream photoStream)
     {
         var ext = Path.GetExtension(fileName)
@@ -45,11 +41,7 @@ public class PictureRepository(IOptions<PictureRepositorySettings> options) : IP
         return $"{guid}.{ext}";
     }
 
-    /// <summary>
-    /// Delete a given photo.
-    /// </summary>
-    /// <param name="path">Where the photo is stored.</param>
-    /// <returns>True if the deletion was successful.</returns>
+    /// <inheritdoc/>
     public bool DeletePhoto(string path)
     {
         var finalPath = Path.Combine(_basePath, path);

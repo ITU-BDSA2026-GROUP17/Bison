@@ -5,9 +5,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Bison.Database.Services;
 
-/// <summary>
-/// Service to handle Users.
-/// </summary>
+/// <inheritdoc cref="IUserService"/>
 public class UserService(IDatabaseRepository databaseRepository, UserManager<User>? userManager) : IUserService
 {
     /// <summary>
@@ -19,34 +17,20 @@ public class UserService(IDatabaseRepository databaseRepository, UserManager<Use
     /// </summary>
     private readonly UserManager<User>? _userManager = userManager;
 
-    /// <summary>
-    /// Get the User with the given id.
-    /// </summary>
-    /// <param name="userId">The user's id.</param>
-    /// <returns>The UserDTO of the User.</returns>
+    /// <inheritdoc/>
     public async Task<UserDTO?> GetUserByIdAsync(string userId)
     {
         var user = await _repository.GetUserById(userId);
         return user is null ? null : IUserService.ToUserDTO(user);
     }
-    /// <summary>
-    /// Get the User with the given username.
-    /// </summary>
-    /// <param name="username">The user's username.</param>
-    /// <returns>The UserDTO of the User.</returns>
+    /// <inheritdoc/>
     public async Task<UserDTO?> GetUserByUserNameAsync(string username)
     {
         var user = await _repository.GetUserByUserName(username);
         return user is null ? null : IUserService.ToUserDTO(user);
     }
-    /// <summary>
-    /// Create a User with the given parameters. 
-    /// </summary>
-    /// <param name="username">The username of the user.</param>
-    /// <param name="email">The email of the user.</param>
-    /// <param name="name">The display name of the user.</param>
-    /// <returns>The UserDTO of the created Proposal.</returns>
-    /// <summary>
+    /// <inheritdoc/>
+    /// <exception cref="ArgumentException">Thrown when the email given is invalid.</exception>
     public async Task<UserDTO> CreateUserAsync(string username, string email, string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(username);
@@ -58,11 +42,8 @@ public class UserService(IDatabaseRepository databaseRepository, UserManager<Use
         var user = await _repository.CreateUser(username, email, name);
         return IUserService.ToUserDTO(user);
     }
-    /// <summary>
-    /// Get the data of a User.
-    /// </summary>
-    /// <param name="userId">The id of a User.</param>
-    /// <returns>The UserDataDTO.</returns>
+    /// <inheritdoc/>
+    /// <exception cref="UserDoesNotExistException">Thrown when the given user id does not associate with a real User.</exception>
     public async Task<UserDataDTO> GetUserDataAsync(string userId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
@@ -89,22 +70,13 @@ public class UserService(IDatabaseRepository databaseRepository, UserManager<Use
             )
         );
     }
-    /// <summary>
-    /// Deletes a User's data.
-    /// </summary>
-    /// <param name="userId">The id of the user to be deleted.</param>
-    /// <param name="keepPosts">Whether or not the User's posts' content should still be kept.</param>
-    /// <returns>True if the deletion was successful.</returns>
+    /// <inheritdoc/>
     public async Task<bool> DeleteUserDataAsync(string userId, bool keepPosts)
     {
         return await _repository.DeleteUserData(userId, keepPosts);
     }
 
-    /// <summary>
-    /// Turn a UserDTO into a User.
-    /// </summary>
-    /// <param name="userDTO">A UserDTO.</param>
-    /// <returns>The User.</returns>
+    /// <inheritdoc/>
     public async Task<User?> ToUserAsync(UserDTO userDTO)
     {
         return await _repository.GetUserByUserName(userDTO.Username ?? "");
