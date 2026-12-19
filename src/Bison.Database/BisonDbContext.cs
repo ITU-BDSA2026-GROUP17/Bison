@@ -6,6 +6,10 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Bison.Database;
 
+/// <summary>
+/// Used for setting the basic set up of the database and saving any changes made to the database.
+/// </summary>
+/// <param name="options"></param>
 public class BisonDbContext(DbContextOptions<BisonDbContext> options) : IdentityDbContext<User>(options)
 {
     public DbSet<Taxon> Taxons { get; set; }

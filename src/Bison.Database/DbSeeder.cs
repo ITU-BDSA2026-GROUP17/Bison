@@ -2,6 +2,9 @@ namespace Bison.Database;
 
 using Bison.Models;
 
+/// <summary>
+/// Seeds the database with the taxons users can identify and basic posts to represent site functionality.
+/// </summary>
 public static class DbSeeder
 {
     public static void SeedDatabase(BisonDbContext bisonContext)
