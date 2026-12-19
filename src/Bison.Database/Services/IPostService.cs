@@ -8,10 +8,10 @@ using Bison.Models;
 public interface IPostService
 {
     /// <summary>
-    /// Get any post based on its id.
+    /// Get a post with the provided id.
     /// </summary>
     /// <param name="id">The id of the post.</param>
-    /// <returns>The post as a DTO</returns>
+    /// <returns>The Post as a DTO.</returns>
     public Task<PostDTO?> GetPostAsync(int id);
 
     /// <summary>

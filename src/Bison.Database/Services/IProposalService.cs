@@ -25,8 +25,8 @@ public interface IProposalService
     /// <summary>
     /// Edit a Proposal to have the given parameters.
     /// </summary>
-    /// <param name="proposalId">The Proposal to be edited.</param>
-    /// <param name="newTaxonId"><The new Taxon. Must not be changed if null./param>
+    /// <param name="proposalId">The id of the Proposal to be edited.</param>
+    /// <param name="newTaxonId">The new Taxon. Must not be changed if null.</param>
     /// <param name="newText">The new Text. Must not be changed if null.</param>
     /// <returns></returns>
     public Task EditProposalAsync(int proposalId, string? newTaxonId = null, string? newText = null);

@@ -24,7 +24,7 @@ public interface ICommentService
     /// <summary>
     /// Edit a Comment to have the given parameters.
     /// </summary>
-    /// <param name="commentId">The Comment to be edited.</param>
+    /// <param name="commentId">The id of the Comment to be edited.</param>
     /// <param name="newText">The new Text. Must not be changed if null.</param>
     /// <returns>The CommentDTO of the edited Comment.</returns>
     public Task EditCommentAsync(int commentId, string? newText = null);
