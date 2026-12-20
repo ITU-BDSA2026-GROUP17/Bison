@@ -34,7 +34,7 @@ public sealed class Taxon : IEquatable<Taxon>
     /// Checks that another Taxon is the same as this Taxon.
     /// </summary>
     /// <param name="other">A Taxon to compare against this Taxon.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public bool Equals(Taxon? other)
     {
         return other is null ?
@@ -50,7 +50,7 @@ public sealed class Taxon : IEquatable<Taxon>
     /// Else, the object is not equal.
     /// </summary>
     /// <param name="obj">An object to compare against this Taxon.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public override bool Equals(object? obj)
     {
         return obj is Taxon other && Equals(other);
@@ -60,7 +60,7 @@ public sealed class Taxon : IEquatable<Taxon>
     /// Checks if this Taxon is a sub-taxon of another Taxon.
     /// </summary>
     /// <param name="ancestor">A Taxon to compare this Taxon to.</param>
-    /// <returns>True if this taxon is a sub-taxon or equal to the other Taxon.</returns>
+    /// <returns>True, if this taxon is a sub-taxon or equal to the given Taxon. False, otherwise.</returns>
     public bool IsSubTaxon(Taxon ancestor)
     {
         return

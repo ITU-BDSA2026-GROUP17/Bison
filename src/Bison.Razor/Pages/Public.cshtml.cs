@@ -141,7 +141,7 @@ public partial class PublicModel(
         if (!ModelState.IsValid)
             return await OnGet(page, taxonId); // ensure valid model state
 
-        var taxon = await _taxonService.GetTaxonById(Input.TaxonId);
+        var taxon = await _taxonService.GetTaxonByIdAsync(Input.TaxonId);
         if (taxon is null)
         {
             BisonLogger.LogInvalidTaxon(_logger, Input.TaxonId);

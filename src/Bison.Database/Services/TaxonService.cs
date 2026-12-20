@@ -3,17 +3,26 @@ using Bison.Models;
 
 namespace Bison.Database.Services;
 
+/// <summary>
+/// Service to handle Taxons.
+/// </summary>
+/// <param name="databaseRepository">The picture database this service should access.</param>
 public class TaxonService(IDatabaseRepository databaseRepository) : ITaxonService
 {
+    /// <summary>
+    /// Used to store data in the database.
+    /// </summary>
     private readonly IDatabaseRepository _repository = databaseRepository;
 
-    public async Task<TaxonDTO?> GetTaxonById(string taxonId)
+    /// <inheritdoc/>
+    public async Task<TaxonDTO?> GetTaxonByIdAsync(string taxonId)
     {
         var taxon = await _repository.GetTaxonByDWCId(taxonId);
         return taxon is not null ? ITaxonService.ToTaxonDTO(taxon) : null;
     }
 
-    public async Task<TaxonDTO?> GetTaxonByVernacularName(string vernacularName)
+    /// <inheritdoc/>
+    public async Task<TaxonDTO?> GetTaxonByVernacularNameAsync(string vernacularName)
     {
         if (vernacularName is null)
         {
@@ -23,6 +32,7 @@ public class TaxonService(IDatabaseRepository databaseRepository) : ITaxonServic
         return taxon is not null ? ITaxonService.ToTaxonDTO(taxon) : null;
     }
 
+    /// <inheritdoc/>
     public async Task<List<TaxonDTO>> GetTaxonsAsync(int? limit = null, int? skip = null)
     {
         return [..
@@ -31,8 +41,9 @@ public class TaxonService(IDatabaseRepository databaseRepository) : ITaxonServic
         ];
     }
 
-    public Task<Taxon?> ToTaxonAsync(TaxonDTO taxonDto)
+    /// <inheritdoc/>
+    public Task<Taxon?> ToTaxonAsync(TaxonDTO taxonDTO)
     {
-        return _repository.GetTaxonByDWCId(taxonDto.DwCId);
+        return _repository.GetTaxonByDWCId(taxonDTO.DwCId);
     }
 }

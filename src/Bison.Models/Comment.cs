@@ -17,7 +17,7 @@ public sealed class Comment : Post, IEquatable<Comment>
     /// Checks that another Comment is the same as this Comment.
     /// </summary>
     /// <param name="other">A Comment to compare against this Comment.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public bool Equals(Comment? other)
     {
         return base.Equals(other) && Observation.Equals(other.Observation);
@@ -29,7 +29,7 @@ public sealed class Comment : Post, IEquatable<Comment>
     /// Else, the object is not equal.
     /// </summary>
     /// <param name="obj">An object to compare against this Comment.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public override bool Equals(object? obj)
     {
         return obj is Comment other && Equals(other);

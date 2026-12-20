@@ -19,7 +19,7 @@ public class Post : IEquatable<Post>
     /// </summary>
     public DateTime CreatedAt { get; set; }
     /// <summary>
-    /// When the post was updated.
+    /// When the post was last updated.
     /// <br/> Should use ObservationService.DATE_FORMAT for the format.
     /// </summary>
     public DateTime UpdatedAt { get; set; }
@@ -39,7 +39,7 @@ public class Post : IEquatable<Post>
     /// Checks that another Post is the same as this Post by id, author, creation, and text.
     /// </summary>
     /// <param name="other">A Post to compare with this Post.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public bool Equals(Post? other)
     {
         return other is null ?
@@ -55,7 +55,7 @@ public class Post : IEquatable<Post>
     /// Else, the object is not equal.
     /// </summary>
     /// <param name="obj">An object to compare with this Post.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public override bool Equals(object? obj)
     {
         return obj is Post other && Equals(other);

@@ -31,7 +31,7 @@
                     </strong>
                     @Model.Observation.Description
                     <small>&mdash; (@(Model.Observation.Taxon.VernacularName is not null ?
-                                            Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId))
+                                                                                            Model.Observation.Taxon.VernacularName : Model.Observation.Taxon.DwCId))
                         @Model.Observation.CreatedAt
                         @if (Model.Observation.Edited)
                         {
@@ -70,9 +70,9 @@
             </div>
         }
         <ul id="messagelist" class="observations">
-            @foreach (var subpost in Model.Subposts)
+            @foreach (var subPost in Model.SubPosts)
             {
-                @if (subpost.CommentDTO is CommentDTO comment)
+                @if (subPost.CommentDTO is CommentDTO comment)
                 {
                     <li>
                         <p>
@@ -95,7 +95,7 @@
                         </p>
                     </li>
                 }
-                else if (subpost.ProposalDTO is ProposalDTO proposal)
+                else if (subPost.ProposalDTO is ProposalDTO proposal)
                 {
                     <li>
                         <p>
@@ -103,7 +103,7 @@
                                 <a href="/obs/@proposal.Author.Username">@proposal.Author.Name</a>
                             </strong>
                             PROPOSES: "@(proposal.Taxon.VernacularName is not null ? proposal.Taxon.VernacularName :
-                                                                                                                                                                                                    proposal.Taxon.DwCId)"
+                                                                                                                                                                                                                                                            proposal.Taxon.DwCId)"
                             <br>
                             @proposal.Text
                             <small>&mdash; @proposal.CreatedAt

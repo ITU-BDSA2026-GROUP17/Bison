@@ -21,7 +21,7 @@ public sealed class Proposal : Post, IEquatable<Proposal>
     /// Checks that another Proposal is the same as this Proposal.
     /// </summary>
     /// <param name="other">A Proposal to compare against this Proposal.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public bool Equals(Proposal? other)
     {
         return base.Equals(other) &&
@@ -34,7 +34,7 @@ public sealed class Proposal : Post, IEquatable<Proposal>
     /// Else, the object is not equal.
     /// </summary>
     /// <param name="obj">An object to compare against this Proposal.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public override bool Equals(object? obj)
     {
         return obj is Proposal other && Equals(other);
