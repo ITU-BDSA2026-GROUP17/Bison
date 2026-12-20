@@ -9,6 +9,7 @@ namespace Bison.Database.Services;
 /// Service to handle Users.
 /// </summary>
 /// <param name="databaseRepository">The picture database this service should access.</param>
+/// <param name="userManager">API this service uses for managing Users.</param>
 public class UserService(IDatabaseRepository databaseRepository, UserManager<User>? userManager) : IUserService
 {
     /// <summary>
