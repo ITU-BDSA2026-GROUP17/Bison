@@ -5,6 +5,7 @@ namespace Bison.Database.Services;
 /// <summary>
 /// Service to handle Proposals.
 /// </summary>
+/// <param name="databaseRepository">The picture database this service should access.</param>
 public class ProposalService(IDatabaseRepository databaseRepository) : IProposalService
 {
     /// <summary>

@@ -5,7 +5,7 @@ namespace Bison.Database.Services;
 /// <summary>
 /// Service to handle Comments.
 /// </summary>
-/// <param name="databaseRepository"></param>
+/// <param name="databaseRepository">The database this service should access.</param>
 public class CommentService(IDatabaseRepository databaseRepository) : ICommentService
 {
     /// <summary>

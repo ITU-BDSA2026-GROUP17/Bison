@@ -3,7 +3,7 @@ namespace Bison.Database.Services;
 using Bison.Models;
 
 /// <summary>
-/// Service to handle Posts.
+/// Provides the base for a Service to handle Posts.
 /// </summary>
 public interface IPostService
 {

@@ -14,7 +14,7 @@ public interface ITaxonService
     /// <returns>The TaxonDTO of the Taxon.</returns>
     public Task<TaxonDTO?> GetTaxonByIdAsync(string taxonId);
     /// <summary>
-    /// Get the Taxon that has the provided plain or common name.
+    /// Get the Taxon that has the provided plain or common (vernacular) name.
     /// </summary>
     /// <param name="vernacularName">The plain or common name of the taxon.</param>
     /// <returns>The TaxonDTO of the Taxon.</returns>

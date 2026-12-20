@@ -2,7 +2,10 @@ using Bison.Models;
 
 namespace Bison.Database.Services;
 
-/// <inheritdoc cref="IPostService"/>
+/// <summary>
+/// Service to handle Posts.
+/// </summary>
+/// <param name="databaseRepository">The database this service should access.</param>
 public class PostService(IDatabaseRepository databaseRepository) : IPostService
 {
     /// <summary>

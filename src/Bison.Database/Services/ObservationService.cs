@@ -7,6 +7,7 @@ namespace Bison.Database.Services;
 /// <summary>
 /// Service to handle Observations.
 /// </summary>
+/// <param name="databaseRepository">The database this service should access.</param>
 public class ObservationService(IDatabaseRepository databaseRepository) : IObservationService
 {
     /// <summary>

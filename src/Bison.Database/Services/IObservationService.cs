@@ -13,7 +13,6 @@ public interface IObservationService
     /// <param name="id">The id of the observation to be returned.</param>
     /// <returns>The Observation as an ObservationDTO.</returns>
     public Task<ObservationDTO?> GetObservationByIdAsync(int id);
-    /// <returns></returns>
     /// <summary>
     /// Get a List of Observations made by the author with the provided id.
     /// </summary>

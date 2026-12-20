@@ -4,6 +4,7 @@ namespace Bison.Database.Services;
 /// Service to handle pictures.
 /// <br/> Deletion of photos is not supported on this service, please use the IPictureRepository for deletion.
 /// </summary>
+/// <param name="repository">The picture database this service should access.</param>
 public class PictureService(IPictureRepository repository) : IPictureService
 {
     /// <summary>

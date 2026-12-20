@@ -6,6 +6,7 @@ namespace Bison.Database.Services;
 /// <summary>
 /// Service to handle Taxons.
 /// </summary>
+/// <param name="databaseRepository">The picture database this service should access.</param>
 public class TaxonService(IDatabaseRepository databaseRepository) : ITaxonService
 {
     /// <summary>
