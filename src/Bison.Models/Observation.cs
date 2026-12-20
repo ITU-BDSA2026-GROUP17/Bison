@@ -35,7 +35,7 @@ public sealed class Observation : Post, IEquatable<Observation>
     /// Checks that another Observation is the same as this Observation.
     /// </summary>
     /// <param name="other">An Observation to compare against this Observation.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public bool Equals(Observation? other)
     {
         return base.Equals(other);
@@ -47,7 +47,7 @@ public sealed class Observation : Post, IEquatable<Observation>
     /// Else, the object is not equal.
     /// </summary>
     /// <param name="obj">An object to compare against this Observation.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public override bool Equals(object? obj)
     {
         return obj is Observation other && Equals(other);

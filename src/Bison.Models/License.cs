@@ -141,7 +141,7 @@ public class NameAttribute(string name) : Attribute
     /// Returns whether the value of the given object is equal to the current NameAttribute.
     /// </summary>
     /// <param name="obj">The object to compare against this NameAttribute.</param>
-    /// <returns>True if equal.</returns>
+    /// <returns>True, if equal. False, otherwise.</returns>
     public override bool Equals([NotNullWhen(true)] object? obj)
     {
         return obj is NameAttribute nameAttribute && nameAttribute.Name == Name;
@@ -158,7 +158,7 @@ public class NameAttribute(string name) : Attribute
     /// <summary>
     /// Returns a value indicating whether this is the default NameAttribute instance.
     /// </summary>
-    /// <returns>True if this is the default NameAttribute instance.</returns>
+    /// <returns>True, if this is the default NameAttribute instance. False, otherwise.</returns>
     public override bool IsDefaultAttribute()
     {
         return Equals(Default);
